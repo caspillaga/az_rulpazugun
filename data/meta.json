@@ -1,0 +1,42 @@
+{
+ "generado": "2026-07-01T17:41:01",
+ "n_registros": 106,
+ "n_publicaciones": 61,
+ "n_obras": 93,
+ "n_autores_distintos": 31,
+ "n_traductores_distintos": 36,
+ "anio_min": 1606,
+ "anio_max": 1977,
+ "por_fuente": {
+  "Misión": 37,
+  "Etno": 69
+ },
+ "por_ambito": {
+  "Religioso": 50,
+  "Sin dato": 36,
+  "Literario": 10,
+  "Referencial-personal": 4,
+  "Lingüístico": 3,
+  "Etnográfico": 2,
+  "Educativo": 1,
+  "Histórico-militar": 1
+ },
+ "por_estatus": {
+  "Presumible": 38,
+  "Sin dato": 48,
+  "Documentada": 5,
+  "Declarada": 13,
+  "Inferida": 2
+ },
+ "por_grafemario": {
+  "Propio": 100,
+  "Fonológico": 3,
+  "Sin dato": 3
+ },
+ "por_direccion": {
+  "Hacia el mapuzungun": 56,
+  "Sin dato": 6,
+  "Desde el mapuzungun": 43,
+  "Mixto": 1
+ }
+}

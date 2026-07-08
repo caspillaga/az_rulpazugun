@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Az Rulpazugun — Cuatro siglos de traducción en mapuzungun</title>
+<meta name="description" content="Portal interactivo de datos sobre las obras bilingües y traducidas desde y hacia el mapuzungun entre 1606 y 1977: géneros, grafemarios, autores, traductores y el reconocimiento de la autoría.">
+<meta property="og:title" content="Az Rulpazugun — La forma de la traducción">
+<meta property="og:description" content="Cuatro siglos de traducción entre el mapuzungun, el español y otras lenguas, contados en datos.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<a class="skip" href="#app">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="#/inicio" aria-label="Az Rulpazugun — inicio">
+      <svg class="melipal" viewBox="0 0 40 40" aria-hidden="true">
+        <g fill="#8EC0EC">
+          <circle cx="20" cy="5" r="2.4"/><circle cx="20" cy="35" r="2.4"/>
+          <circle cx="7" cy="21" r="2.1"/><circle cx="33" cy="19" r="2.1"/>
+          <circle cx="22" cy="22" r="1.5" fill="#E0A24A"/>
+        </g>
+        <g stroke="#4A90D9" stroke-width="1" opacity=".6" fill="none">
+          <path d="M20 5 L20 35 M7 21 L33 19"/>
+        </g>
+      </svg>
+      <span>Az&nbsp;Rulpazugun</span>
+    </a>
+    <button class="nav-toggle" aria-label="Menú" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navlinks">
+      <a href="#/inicio">Inicio</a>
+      <a href="#/proyecto">El proyecto</a>
+      <div class="nav-group">
+        <button class="nav-parent" aria-haspopup="true" aria-expanded="false">Análisis <span class="caret">▾</span></button>
+        <div class="nav-menu">
+          <a href="#/obras">Las obras</a>
+          <a href="#/lengua">La lengua</a>
+          <a href="#/escritores">Escritores</a>
+          <a href="#/traductores">Traductores</a>
+          <a href="#/reconocimiento">Reconocimiento</a>
+        </div>
+      </div>
+      <a href="#/explorar">Explorar datos</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app">
+  <div class="loader"><div class="spinner"></div>Cargando la base de datos…</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><span>Az Rulpazugun</span></div>
+      <p class="muted" style="font-size:.78rem;max-width:38ch">La forma de la traducción: cuatro siglos de obras bilingües y traducidas en mapuzungun, contadas en datos.</p>
+    </div>
+    <div>
+      <h4>El proyecto</h4>
+      <ul>
+        <li><a href="#/inicio">Inicio</a></li>
+        <li><a href="#/proyecto">El proyecto</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Análisis</h4>
+      <ul>
+        <li><a href="#/obras">Las obras</a></li>
+        <li><a href="#/lengua">La lengua y la escritura</a></li>
+        <li><a href="#/escritores">Escritores</a></li>
+        <li><a href="#/traductores">Traductores</a></li>
+        <li><a href="#/reconocimiento">Reconocimiento y autoría</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Datos</h4>
+      <ul>
+        <li><a href="#/explorar">Explorar los datos</a></li>
+        <li><a href="data/original/Etno_BDD%20Az%20rulpazugun.xlsx" download>Descargar BDD (Etno)</a></li>
+        <li><a href="data/original/Mision_BDD%20Az%20rulpazugun.xlsx" download>Descargar BDD (Misión)</a></li>
+        <li><a href="data/az_rulpazugun.combined.csv" download>Datos procesados (CSV)</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container foot-note">
+    <span id="foot-meta">Base de datos etnográfica y misional del mapuzungun.</span>
+  </div>
+</footer>
+
+<script src="assets/vendor/echarts.min.js"></script>
+<script src="assets/js/util.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/viz.js"></script>
+<script src="assets/js/filters.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/pages.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
