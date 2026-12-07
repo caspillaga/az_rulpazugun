@@ -10,7 +10,7 @@ etnográfico e institucional. Sitio **100 % estático** (HTML/CSS/JS + ECharts),
 sitio/
 ├─ index.html              # shell del sitio (SPA con router por hash #/…)
 ├─ assets/
-│  ├─ css/styles.css       # diseño: blancos y azules + acentos flúor (verde, fucsia)
+│  ├─ css/styles.css       # diseño: azules nocturnos, limpio (sin constelaciones ni motivos)
 │  ├─ js/                  # util, data, theme, viz, filters, ui, content, pages, app
 │  ├─ img/equipo/          # fotos del equipo
 │  ├─ img/logos/           # logos del pie de página

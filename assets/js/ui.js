@@ -216,7 +216,7 @@
       current = recs.filter(matches);
       current.sort((a, b) => { const va = sortVal(a, sortKey), vb = sortVal(b, sortKey); return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir; });
       const pubs = new Set(current.map(r => r.pub)).size;
-      info.innerHTML = `<b style="color:var(--tinta)">${current.length}</b> registros de ${recs.length} · ${pubs} publicaciones` +
+      info.innerHTML = `<b style="color:#fff">${current.length}</b> registros de ${recs.length} · ${pubs} publicaciones` +
         (AZ.scope.fuera ? "" : " · solo Chile");
       Object.values(selects).forEach(s => s.classList.toggle("set", !!s.value));
       AZ.clear(table);

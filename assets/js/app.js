@@ -98,7 +98,7 @@
     app.innerHTML = "<div class='section'><div class='container'>" +
       "<h2>No se pudieron cargar los datos</h2>" +
       "<p class='muted'>Este sitio debe servirse por HTTP (no abriendo el archivo directamente). Ejecuta en la carpeta <code>sitio/</code>:</p>" +
-      "<pre style='background:#F3F7FE;padding:14px;border-radius:8px;overflow:auto'>python -m http.server 8000</pre>" +
+      "<pre style='background:#0e2145;padding:14px;border-radius:8px;overflow:auto'>python -m http.server 8000</pre>" +
       "<p class='muted'>y abre <a href='http://localhost:8000'>http://localhost:8000</a></p></div></div>";
   });
 })(window.AZ);

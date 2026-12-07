@@ -3,7 +3,7 @@
   "use strict";
   const V = AZ.viz = {};
   const C = AZ.C;
-  const GAP = { borderColor: "#fff", borderWidth: 1 };          // separación entre segmentos
+  const GAP = { borderColor: "#0C1A36", borderWidth: 1 };          // separación entre segmentos
   const LEGEND = { bottom: 0, type: "scroll", textStyle: { color: C.texto2 } };
 
   // Color estable por entidad: semántico si existe; si no, por ranking global de la dimensión
@@ -36,7 +36,7 @@
     const sem = hasSemantic(dimId);
     const names = entries.map(e => e[0]);
     const data = entries.map(e => ({ value: e[1], name: e[0],
-      itemStyle: { color: (sem || opts.colorByCat) ? colorOf(dimId, e[0]) : (AZ.isEmptyCat(e[0]) ? C.gris : C.azul), borderRadius: 0 } }));
+      itemStyle: { color: (sem || opts.colorByCat) ? colorOf(dimId, e[0]) : (AZ.isEmptyCat(e[0]) ? C.gris : C.azul), borderRadius: [0, 4, 4, 0] } }));
     const option = {
       grid: { left: 16, right: 54, top: 8, bottom: 6, containLabel: true },
       tooltip: { trigger: "item", formatter: p => `<b>${AZ.esc(p.name)}</b><br>${p.value} registros · ${AZ.pct(p.value, total)} del total` },
@@ -146,14 +146,14 @@
   V.peopleRanking = function (arr, opts) {
     opts = opts || {};
     const col = p => p.tipo === "institucion" ? C.cielo : (p.pueblo === "Sí" ? C.fucsia : (p.pueblo === "No" ? C.azul : C.gris));
-    const data = arr.map(p => ({ value: p.count, name: p.canon, itemStyle: { color: col(p), borderRadius: 0 } }));
+    const data = arr.map(p => ({ value: p.count, name: p.canon, itemStyle: { color: col(p), borderRadius: [0, 4, 4, 0] } }));
     const option = {
       grid: { left: 16, right: 44, top: 8, bottom: 6, containLabel: true },
       tooltip: { trigger: "item", formatter: p => {
         const rec = arr.find(x => x.canon === p.name) || {};
         return `<b>${AZ.esc(p.name)}</b><br>${p.value} registros en ${rec.pubs ? rec.pubs.size : "—"} publicaciones` +
           (rec.tipo === "institucion" ? "<br>Institución o colectivo" : (rec.pueblo === "Sí" ? "<br>Pueblo mapuche" : "")) +
-          "<br><span style='color:#4A5B7C'>Clic para ver sus registros</span>"; } },
+          "<br><span style='color:#9FB2C9'>Clic para ver sus registros</span>"; } },
       xAxis: { type: "value", minInterval: 1 },
       yAxis: { type: "category", data: arr.map(p => p.canon).reverse(), axisLabel: { color: C.texto, width: 220, overflow: "truncate" } },
       series: [{ type: "bar", data: data.reverse(), barMaxWidth: 20,
@@ -178,7 +178,7 @@
       grid: { left: 6, right: 14, top: 22, bottom: 8, containLabel: true },
       xAxis: { type: "category", data: cd.periods.map(d => d + "s"), axisLabel: { hideOverlap: true } },
       yAxis: { type: "value", minInterval: 1 },
-      series: [{ type: "bar", barMaxWidth: 26, itemStyle: { color: C.azul, borderRadius: 0 }, data: cd.nuevos,
+      series: [{ type: "bar", barMaxWidth: 26, itemStyle: { color: C.azul, borderRadius: [4, 4, 0, 0] }, data: cd.nuevos,
         label: { show: true, position: "top", color: C.texto2, fontSize: 11, formatter: p => p.value > 0 ? p.value : "" } }]
     };
     const table = { columns: ["Década", "Nuevos", "Acumulado"], rows: cd.periods.map((d, i) => [d + "s", cd.nuevos[i], cd.acumulado[i]]) };
