@@ -536,7 +536,8 @@
     c.appendChild(ps([
       "Cada fila de las bases de datos es un <strong>registro</strong>: un texto, o un conjunto de textos, que comparten las mismas características (lenguas, formato, alfabeto, ámbito, género discursivo, autoría y traducción) dentro de una publicación. Una misma <strong>publicación</strong> aporta varios registros cuando reúne textos con características distintas; por ejemplo, una gramática misional que incluye un catecismo, un confesionario y unas coplas.",
       `En total, las bases reúnen ${AZ.num(m.todo.n_registros)} registros de ${AZ.num(m.todo.n_publicaciones)} publicaciones (${AZ.num(m.chile.n_registros)} registros de ${AZ.num(m.chile.n_publicaciones)} publicaciones en el alcance «Chile»). Salvo que se indique otra cosa, los gráficos cuentan registros.`,
-      "Un registro puede tener más de un valor en una misma categoría (dos ámbitos, varios géneros discursivos, varias personas). En ese caso cuenta una vez en cada valor, por lo que las sumas de un gráfico pueden superar el número de registros."
+      "Un registro puede tener más de un valor en una misma categoría (dos ámbitos, varios géneros discursivos, varias personas). En ese caso cuenta una vez en cada valor, por lo que las sumas de un gráfico pueden superar el número de registros.",
+      "<strong>Colores.</strong> Una misma categoría conserva su color en todos los gráficos. El fucsia señala siempre la categoría que el análisis sigue —lo mapuche o el mapuzugun, las mujeres, la participación solo presumible, la autotraducción—; el azul, su contraparte; el azul claro, las instituciones o una tercera categoría, y el gris, los casos sin dato y el grupo «Otros». Los tres periodos van del azul más claro (misional) al más oscuro (institucional)."
     ]));
 
     // --- abreviaturas

@@ -37,24 +37,31 @@ window.AZ = window.AZ || {};
   };
   // Gama de azules (de distinto valor, para que se distingan también por claridad);
   // el fucsia queda como único acento y solo donde hay una categoría que destacar.
-  AZ.palette = ["#1D4ED8","#93C5FD","#0B1F4B","#0FA968","#E6007E","#06A0C4","#F29CCB"];   // azules primero; verde y fucsia entran cuando hay muchas categorías
+  AZ.palette = ["#1D4ED8","#93C5FD","#0B1F4B","#0FA968","#F29CCB","#06A0C4","#8FDDB8"];   // azules primero; verdes y rosa cuando hay muchas categorías
   const C = AZ.C, G = C.gris;
   // El color sigue a la entidad (no a su posición en el gráfico)
+  // Reglas de consistencia entre gráficos:
+  //  · fucsia intenso  = siempre la categoría que el análisis sigue (lo mapuche / el
+  //    mapuzugun, las mujeres, lo solo presumible, la autotraducción);
+  //  · azul            = su contraparte principal;
+  //  · azul claro      = instituciones o tercera categoría; azul tinta = no especificado;
+  //  · gris            = sin dato, indeterminado y «Otros».
+  //  Una misma categoría conserva su color en todos los gráficos y vistas.
   AZ.COLORS = {
     periodo: { "Misional":C.cielo, "Etnográfico":C.azul, "Institucional":C.tinta },
     direccion: { "Hacia el mapuzugun":C.fucsia, "Desde el mapuzugun":C.azul,
       "Ambas direcciones":C.cielo, "Indeterminada":G, "Sin dato":G },
     pueblo: { "Mapuche":C.fucsia, "No mapuche":C.azul, "Institución o colectivo":C.cielo,
       "No especificado":C.tinta, "Sin dato":G },
-    genero: { "Femenino":C.fucsia, "Masculino":C.azul, "No binario":C.cian,
+    genero: { "Femenino":C.fucsia, "Masculino":C.azul, "No binario":C.verde,
       "Institución o colectivo":C.cielo, "No especificado":C.tinta, "Sin dato":G },
-    estatus: { "Declarada":C.tinta, "Documentada en fuente externa":C.azul, "Inferida":C.cielo,
+    estatus: { "Declarada":C.azul, "Documentada en fuente externa":C.cielo, "Inferida":C.tinta,
       "Presumible":C.fucsia, "Sin otros agentes registrados":G },
-    alfabeto: { "Propio":C.cielo, "Alfabeto Mapuche Unificado":C.azul, "Azümchefe":C.fucsia, "Ragileo":C.verde,
+    alfabeto: { "Propio":C.cielo, "Alfabeto Mapuche Unificado":C.azul, "Azümchefe":C.verde, "Ragileo":"#F29CCB",
       "ILV":C.tinta, "Fonológico / fonético":C.cian, "Otro":G, "Sin dato":G },
-    primera_lengua: { "Mapuzugun primero":C.azul, "Español primero":C.cielo,
-      "Otra lengua primero":C.tinta, "Alterna":C.cian, "Sin dato":G },
-    autotrad: { "Autotraducción":C.tinta, "Traduce otra persona":C.celeste,
+    primera_lengua: { "Mapuzugun primero":C.fucsia, "Español primero":C.azul,
+      "Otra lengua primero":C.cielo, "Alterna":C.tinta, "Sin dato":G },
+    autotrad: { "Autotraducción":C.fucsia, "Traduce otra persona":C.azul,
       "Sin traductor/a identificado":G },
     alcance: { "Chile":C.azul, "Fuera de Chile":C.cielo }
   };

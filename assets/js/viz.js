@@ -36,7 +36,7 @@
     const sem = hasSemantic(dimId);
     const names = entries.map(e => e[0]);
     const data = entries.map(e => ({ value: e[1], name: e[0],
-      itemStyle: { color: sem ? colorOf(dimId, e[0]) : (AZ.isEmptyCat(e[0]) ? C.gris : C.azul), borderRadius: 0 } }));
+      itemStyle: { color: (sem || opts.colorByCat) ? colorOf(dimId, e[0]) : (AZ.isEmptyCat(e[0]) ? C.gris : C.azul), borderRadius: 0 } }));
     const option = {
       grid: { left: 16, right: 54, top: 8, bottom: 6, containLabel: true },
       tooltip: { trigger: "item", formatter: p => `<b>${AZ.esc(p.name)}</b><br>${p.value} registros · ${AZ.pct(p.value, total)} del total` },
@@ -353,7 +353,7 @@
     const d = cfg.dimId, o = { maxCats: cfg.maxCats || 6 };
     const modes = {};
     if (cfg.total !== false) modes.total = { label: "Total",
-      render: (rows, ctx) => V.categoryBar(rows, d, { hideEmpty: ctx.hideEmpty, topN: cfg.topN || 14, keepOrder: cfg.keepOrder }) };
+      render: (rows, ctx) => V.categoryBar(rows, d, { hideEmpty: ctx.hideEmpty, topN: cfg.topN || 14, keepOrder: cfg.keepOrder, colorByCat: true }) };
     modes.periodo = { label: "Por periodo", note: cfg.notePeriodo,
       render: (rows, ctx) => V.shareBars(rows, d, "periodo", Object.assign({ hideEmpty: ctx.hideEmpty }, o)) };
     modes.decada = { label: "Por década", note: cfg.noteDecada,
