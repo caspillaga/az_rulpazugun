@@ -122,13 +122,15 @@
 
     const cols = [
       ["anio", "Año", r => r.anio_raw || "s. f."],
-      ["titulo", "Título", r => r.titulo],
+      ["titulo", "Título", r => cut(r.titulo, 150)],
       ["periodo", "Periodo", r => r.periodo],
       ["direccion", "Lenguas", r => (r.lo.join("/") || "—") + " → " + (r.lm.join("/") || "—")],
       ["ambito", "Ámbito · género", r => r.ambito.join(", ") + (r.generos.length ? " · " + r.generos.slice(0, 3).join(", ") + (r.generos.length > 3 ? "…" : "") : "")],
-      ["autor", "Autoría", r => short(people(r.autores))],
-      ["traductor", "Traducción", r => short(people(r.traductores))]
+      ["autor", "Autoría", r => short(people(r.autores).map(n => cut(n, 60)))],
+      ["traductor", "Traducción", r => short(people(r.traductores).map(n => cut(n, 60)))]
     ];
+    // textos largos: se cortan en un límite de palabra (el texto completo está en el detalle)
+    function cut(t, n) { if (t.length <= n) return t; const c = t.slice(0, n); return c.slice(0, Math.max(c.lastIndexOf(" "), n - 30)).replace(/[\s,;:.]+$/, "") + "…"; }
     function short(a) { return a.length ? a.slice(0, 2).join(" · ") + (a.length > 2 ? ` (+${a.length - 2})` : "") : "—"; }
     let sortKey = "anio", sortDir = 1, current = [];
 

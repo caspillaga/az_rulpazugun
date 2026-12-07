@@ -29,34 +29,34 @@ window.AZ = window.AZ || {};
   AZ.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
     c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // ---- paleta (blancos y azules + acentos flúor) ----
-  // Categórica validada (dataviz): orden fijo, se asigna en secuencia y nunca se cicla;
-  // lo que excede los 6 tonos se agrupa en «Otros» (gris).
+  // ---- paleta (blancos y azules; fucsia como acento puntual) ----
   AZ.C = {
-    tinta:"#0B1F4B", azul:"#1D4ED8", fucsia:"#E6007E", celeste:"#3E8EF0", verde:"#0FA968",
-    violeta:"#7A2FBF", cian:"#06A0C4", gris:"#A9B6CC", texto:"#0F1E3D", texto2:"#4A5B7C",
-    linea:"#D6E0F2", linea2:"#E8EEF9", fluor:"#3DFF9E", blanco:"#FFFFFF"
+    tinta:"#0B1F4B", marino:"#153A9E", azul:"#1D4ED8", celeste:"#4F9CF0", cielo:"#93C5FD", hielo:"#DBEAFE",
+    fucsia:"#E6007E", verde:"#0FA968", violeta:"#7A2FBF", cian:"#06A0C4", gris:"#B4BFD1",
+    texto:"#0F1E3D", texto2:"#4A5B7C", linea:"#D6E0F2", linea2:"#E8EEF9", fluor:"#3DFF9E", blanco:"#FFFFFF"
   };
-  AZ.palette = ["#1D4ED8","#E6007E","#3E8EF0","#0FA968","#7A2FBF","#06A0C4"];
+  // Gama de azules (de distinto valor, para que se distingan también por claridad);
+  // el fucsia queda como único acento y solo donde hay una categoría que destacar.
+  AZ.palette = ["#1D4ED8","#93C5FD","#0B1F4B","#06A0C4","#7C8CF0"];   // 5 tonos; el resto se agrupa en «Otros»
   const C = AZ.C, G = C.gris;
   // El color sigue a la entidad (no a su posición en el gráfico)
   AZ.COLORS = {
-    periodo: { "Misional":C.cian, "Etnográfico":C.azul, "Institucional":C.fucsia },
+    periodo: { "Misional":C.cielo, "Etnográfico":C.azul, "Institucional":C.tinta },
     direccion: { "Hacia el mapuzugun":C.fucsia, "Desde el mapuzugun":C.azul,
-      "Ambas direcciones":C.verde, "Indeterminada":G, "Sin dato":G },
-    pueblo: { "Mapuche":C.fucsia, "No mapuche":C.azul, "Institución o colectivo":C.cian,
-      "No especificado":C.violeta, "Sin dato":G },
-    genero: { "Femenino":C.fucsia, "Masculino":C.azul, "No binario":C.verde,
-      "Institución o colectivo":C.cian, "No especificado":C.violeta, "Sin dato":G },
-    estatus: { "Declarada":C.azul, "Documentada en fuente externa":C.cian, "Inferida":C.violeta,
+      "Ambas direcciones":C.cielo, "Indeterminada":G, "Sin dato":G },
+    pueblo: { "Mapuche":C.fucsia, "No mapuche":C.azul, "Institución o colectivo":C.cielo,
+      "No especificado":C.tinta, "Sin dato":G },
+    genero: { "Femenino":C.fucsia, "Masculino":C.azul, "No binario":C.cian,
+      "Institución o colectivo":C.cielo, "No especificado":C.tinta, "Sin dato":G },
+    estatus: { "Declarada":C.tinta, "Documentada en fuente externa":C.azul, "Inferida":C.cielo,
       "Presumible":C.fucsia, "Sin otros agentes registrados":G },
-    alfabeto: { "Alfabeto Mapuche Unificado":C.azul, "Azümchefe":C.fucsia, "Ragileo":C.verde,
-      "ILV":C.violeta, "Propio":C.celeste, "Fonológico / fonético":C.cian, "Otro":G, "Sin dato":G },
-    primera_lengua: { "Mapuzugun primero":C.fucsia, "Español primero":C.azul,
-      "Otra lengua primero":C.cian, "Alterna":C.verde, "Sin dato":G },
-    autotrad: { "Autotraducción":C.fucsia, "Traduce otra persona":C.azul,
+    alfabeto: { "Propio":C.cielo, "Alfabeto Mapuche Unificado":C.azul, "Azümchefe":C.tinta, "Ragileo":C.celeste,
+      "ILV":C.cian, "Fonológico / fonético":C.marino, "Otro":G, "Sin dato":G },
+    primera_lengua: { "Mapuzugun primero":C.azul, "Español primero":C.cielo,
+      "Otra lengua primero":C.tinta, "Alterna":C.cian, "Sin dato":G },
+    autotrad: { "Autotraducción":C.tinta, "Traduce otra persona":C.celeste,
       "Sin traductor/a identificado":G },
-    alcance: { "Chile":C.azul, "Fuera de Chile":C.fucsia }
+    alcance: { "Chile":C.azul, "Fuera de Chile":C.cielo }
   };
   const FAMILY = { autor_pueblo:"pueblo", trad_pueblo:"pueblo", autxt_pueblo:"pueblo", otros_pueblo:"pueblo",
     autor_genero:"genero", trad_genero:"genero" };

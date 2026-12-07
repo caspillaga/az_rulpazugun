@@ -8,7 +8,7 @@
 <meta property="og:title" content="Az rulpazugun — Mapa de la traducción en mapuzugun">
 <meta property="og:description" content="Más de cuatro siglos de traducción desde y hacia el mapuzugun, organizados en datos abiertos y visualizaciones.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1F4B'/%3E%3Cpath d='M16 3h4v4h4v4h4v10h-4v4h-4v4h-8v-4H8v-4H4V11h4V7h4V3z' fill='%233DFF9E'/%3E%3Cpath d='M14 9h4v4h4v6h-4v4h-4v-4h-4v-6h4z' fill='%230B1F4B'/%3E%3Crect x='14' y='14' width='4' height='4' fill='%23E6007E'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1F4B'/%3E%3Cpath d='M16 3h4v4h4v4h4v10h-4v4h-4v4h-8v-4H8v-4H4V11h4V7h4V3z' fill='%2393C5FD'/%3E%3Cpath d='M14 9h4v4h4v6h-4v4h-4v-4h-4v-6h4z' fill='%231D4ED8'/%3E%3Crect x='14' y='14' width='4' height='4' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
@@ -22,9 +22,9 @@
     <a class="brand" href="#/inicio" aria-label="Az rulpazugun — inicio">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <rect width="32" height="32" fill="#0B1F4B"/>
-        <path d="M16 3h4v4h4v4h4v10h-4v4h-4v4h-8v-4H8v-4H4V11h4V7h4V3z" fill="#3DFF9E"/>
-        <path d="M14 9h4v4h4v6h-4v4h-4v-4h-4v-6h4z" fill="#0B1F4B"/>
-        <rect x="14" y="14" width="4" height="4" fill="#E6007E"/>
+        <path d="M16 3h4v4h4v4h4v10h-4v4h-4v4h-8v-4H8v-4H4V11h4V7h4V3z" fill="#93C5FD"/>
+        <path d="M14 9h4v4h4v6h-4v4h-4v-4h-4v-6h4z" fill="#1D4ED8"/>
+        <rect x="14" y="14" width="4" height="4" fill="#fff"/>
       </svg>
       <span>Az&nbsp;rulpazugun</span>
     </a>
@@ -43,7 +43,13 @@
         </div>
       </div>
       <a href="#/explorar">Buscador</a>
-      <a href="#/metodologia">Cómo leer los datos</a>
+      <div class="nav-group">
+        <button class="nav-parent" aria-haspopup="true" aria-expanded="false">Los datos <span class="caret">▾</span></button>
+        <div class="nav-menu nav-menu--right">
+          <a href="#/metodologia">Cómo leer los datos</a>
+          <a href="#/descargas">Descarga de datos</a>
+        </div>
+      </div>
     </nav>
   </div>
 </header>
@@ -63,7 +69,6 @@
       <ul>
         <li><a href="#/inicio">Inicio</a></li>
         <li><a href="#/proyecto">El proyecto y el equipo</a></li>
-        <li><a href="#/metodologia">Cómo leer los datos</a></li>
       </ul>
     </div>
     <div>
@@ -77,10 +82,11 @@
       </ul>
     </div>
     <div>
-      <h4>Datos</h4>
+      <h4>Los datos</h4>
       <ul>
         <li><a href="#/explorar">Buscador</a></li>
-        <li><a href="#/metodologia?s=descargas">Descargar las bases de datos</a></li>
+        <li><a href="#/metodologia">Cómo leer los datos</a></li>
+        <li><a href="#/descargas">Descarga de datos</a></li>
       </ul>
     </div>
   </div>

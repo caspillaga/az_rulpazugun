@@ -2,11 +2,11 @@
 (function (AZ) {
   "use strict";
   const app = document.getElementById("app");
-  const routes = ["inicio", "proyecto", "obras", "lengua", "autores", "traductores", "mediacion", "explorar", "metodologia"];
+  const routes = ["inicio", "proyecto", "obras", "lengua", "autores", "traductores", "mediacion", "explorar", "metodologia", "descargas"];
   const alias = { escritores: "autores", reconocimiento: "mediacion", equipo: "proyecto", glosario: "metodologia" };
   const titles = { inicio: "Inicio", proyecto: "El proyecto", obras: "Los textos", lengua: "Lenguas y escritura",
     autores: "Autoras y autores", traductores: "Traductoras y traductores", mediacion: "Mediación y reconocimiento",
-    explorar: "Buscador", metodologia: "Cómo leer los datos" };
+    explorar: "Buscador", metodologia: "Cómo leer los datos", descargas: "Descarga de datos" };
   let last = null;
 
   function currentRoute() {
@@ -30,6 +30,10 @@
     AZ.filters.clearSubs();
     AZ.clearScopeSubs();
     if (route !== last) AZ.filters.reset(true);
+    // Al repintar la misma página (p. ej. al cambiar el alcance) se conserva la altura
+    // mientras se reconstruye, para que el navegador no salte al inicio.
+    const keep = keepScroll === true && route === last;
+    if (keep) app.style.minHeight = app.offsetHeight + "px";
     AZ.clear(app);
     let node;
     try { node = (AZ.pages[route] || AZ.pages.inicio)(); }
@@ -44,8 +48,11 @@
     setActiveNav(route);
     AZ.$("#navlinks").classList.remove("open");
     AZ.$$(".nav-group.open").forEach(g => g.classList.remove("open"));
-    if (keepScroll === true && route === last) window.scrollTo({ top: y, behavior: "auto" });
-    else { window.scrollTo({ top: 0, behavior: "auto" }); if (after) after(); }
+    if (keep) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      requestAnimationFrame(() => requestAnimationFrame(() => { app.style.minHeight = ""; window.scrollTo({ top: y, behavior: "instant" }); }));
+    }
+    else { window.scrollTo({ top: 0, behavior: "instant" }); if (after) after(); }
     document.title = titles[route] + " — Az rulpazugun";
     const fm = document.getElementById("foot-meta"), st = AZ.stats();
     if (fm && st.n_registros) fm.textContent = "Az rulpazugun. Mapa de la traducción en mapuzugun · " +

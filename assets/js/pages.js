@@ -108,7 +108,7 @@
       ["Autoras y autores", "Quiénes escriben las obras y los textos que estas incorporan.", "#/autores"],
       ["Traductoras y traductores", "Quiénes son responsables de las traducciones y cómo ha cambiado su perfil.", "#/traductores"],
       ["Mediación y reconocimiento", "Otros agentes de mediación traductora y el estatus de su atribución.", "#/mediacion"],
-      ["Cómo leer los datos", "Periodos, abreviaturas, glosario de géneros, criterios y descargas.", "#/metodologia"]
+      ["Los datos", "Cómo leer las bases —periodos, abreviaturas, glosario— y dónde descargarlas.", "#/metodologia"]
     ].forEach(([t, d, h]) => {
       const card = el("a", { class: "card", href: h });
       card.appendChild(el("h3", { text: t }));
@@ -180,7 +180,7 @@
     }));
 
     c.appendChild(V.catAnalysis({
-      id: "textos_ambito", dimId: "ambito", maxCats: 7,
+      id: "textos_ambito", dimId: "ambito", maxCats: 6,
       title: { pre: "De la doctrina a", italic: "nuevos ámbitos de uso", bold: "" },
       sub: "Composición de cada periodo por ámbito. Lo religioso domina el periodo misional; lo tradicional mapuche, el etnográfico; en el institucional se suman la literatura, los textos editoriales, la educación y el derecho.",
       noteDecada: "Composición de cada década por ámbito (solo décadas con registros; n indica cuántos).",
@@ -239,7 +239,7 @@
         yAxis: { type: "category", data: rev },
         series: [
           { name: "Como lengua de origen", type: "bar", stack: "t", barMaxWidth: 22, itemStyle: Object.assign({ color: AZ.C.azul }, gap), data: rev.map(l => m[l].o) },
-          { name: "Como lengua meta", type: "bar", stack: "t", barMaxWidth: 22, itemStyle: Object.assign({ color: AZ.C.fucsia }, gap), data: rev.map(l => m[l].d) }
+          { name: "Como lengua meta", type: "bar", stack: "t", barMaxWidth: 22, itemStyle: Object.assign({ color: AZ.C.cielo }, gap), data: rev.map(l => m[l].d) }
         ]
       },
       table: { columns: ["Lengua", "Como lengua de origen", "Como lengua meta"], rows: langs.map(l => [l, m[l].o, m[l].d]) }
@@ -267,7 +267,7 @@
 
     c.appendChild(ui.divider());
     c.appendChild(V.catAnalysis({
-      id: "lengua_formato", dimId: "formato", maxCats: 7,
+      id: "lengua_formato", dimId: "formato", maxCats: 6,
       title: { pre: "Cómo conviven", italic: "las lenguas", bold: "en la página" },
       sub: "Composición de cada periodo según el formato de presentación. Las columnas caracterizan la etapa etnográfica; las páginas enfrentadas y los textos consecutivos, la institucional.",
       breakdown: ["ambito", "direccion"]
@@ -473,7 +473,7 @@
     c.appendChild(AZ.filters.scopeSwitch());
     c.appendChild(ui.explorer());
     c.appendChild(el("p", { class: "muted", style: "margin-top:16px;font-size:.9rem",
-      html: 'Cada fila es un <strong>registro</strong>: un texto o conjunto de textos con características comunes dentro de una publicación. ¿Dudas sobre abreviaturas o categorías? Consulta <a href="#/metodologia">Cómo leer los datos</a>, donde también puedes <a href="#/metodologia?s=descargas">descargar las bases completas</a>.' }));
+      html: 'Cada fila es un <strong>registro</strong>: un texto o conjunto de textos con características comunes dentro de una publicación. ¿Dudas sobre abreviaturas o categorías? Consulta <a href="#/metodologia">Cómo leer los datos</a>, donde también puedes <a href="#/descargas">descargar las bases completas</a>.' }));
     s.appendChild(c); f.appendChild(s);
     return f;
   };
@@ -481,13 +481,13 @@
   // ============================ CÓMO LEER LOS DATOS ============================
   P.metodologia = function () {
     const f = page(), m = AZ.store.meta, g = AZ.store.glos, all = AZ.store.all;
-    f.appendChild(ui.hero({ kicker: "Cómo leer los datos", h: { pre: "Periodos, abreviaturas", italic: "y criterios", bold: "" },
-      lead: "Todo lo necesario para interpretar las bases de datos: cómo se organizan, qué significa cada código y cada categoría, qué quedó fuera y dónde descargarlas." }));
+    f.appendChild(ui.hero({ kicker: "Los datos · Cómo leer los datos", h: { pre: "Periodos, abreviaturas", italic: "y criterios", bold: "" },
+      lead: "Todo lo necesario para interpretar las bases de datos: cómo se organizan, qué significa cada código y cada categoría, y qué quedó fuera." }));
     const s = sec(), c = cont();
     const secs = [["periodos", "Los tres periodos"], ["alcance", "Chile y fuera de Chile"], ["registros", "Qué es un registro"],
       ["abreviaturas", "Abreviaturas"], ["formatos", "Formatos"], ["alfabetos", "Alfabetos"], ["estatus", "Estatus de atribución"],
       ["generos", "Géneros discursivos"], ["obras", "Obras mencionadas"], ["faltantes", "Obras no consultadas"],
-      ["criterios", "Criterios de inclusión"], ["proceso", "Tratamiento de los datos"], ["descargas", "Descargas"]];
+      ["criterios", "Criterios de inclusión"], ["proceso", "Tratamiento de los datos"]];
     const nav = el("nav", { class: "subnav", "aria-label": "Secciones" });
     secs.forEach(([id, t]) => { const a = el("a", { href: "#/metodologia?s=" + id, text: t });
       a.addEventListener("click", ev => { ev.preventDefault(); const n = document.getElementById("m-" + id); if (n) n.scrollIntoView({ behavior: "smooth", block: "start" }); });
@@ -626,16 +626,11 @@
       </ul>`;
     c.appendChild(pr);
 
-    // --- descargas
-    H("descargas", "Descargas");
-    const dl = el("div", { class: "card" });
-    dl.appendChild(el("p", { class: "muted", text: "Las tres bases de datos originales, tal como las elaboró el equipo, y una versión unificada con el tratamiento descrito arriba." }));
-    const row = el("div", { class: "btn-row", style: "margin-top:6px" });
-    (m.descargas || []).forEach(d => row.appendChild(el("a", { class: "btn", href: "data/original/" + encodeURIComponent(d.archivo), download: "",
-      text: "Periodo " + d.periodo.toLowerCase() + (/preliminar/.test(d.archivo) ? " (versión preliminar)" : "") })));
-    row.appendChild(el("a", { class: "btn btn--ghost", href: "data/az_rulpazugun.csv", download: "", text: "Base unificada (.csv)" }));
-    dl.appendChild(row);
-    c.appendChild(dl);
+    c.appendChild(ui.divider());
+    const go = el("div", { class: "btn-row" });
+    go.appendChild(el("a", { class: "btn", href: "#/descargas", text: "Ir a la descarga de datos" }));
+    go.appendChild(el("a", { class: "btn btn--ghost", href: "#/explorar", text: "Ir al buscador" }));
+    c.appendChild(go);
 
     s.appendChild(c); f.appendChild(s);
     f._after = function () {
@@ -643,6 +638,44 @@
       const n = mm && document.getElementById("m-" + mm);
       if (n) setTimeout(() => n.scrollIntoView({ block: "start" }), 60);
     };
+    return f;
+  };
+
+  // ============================ DESCARGA DE DATOS ============================
+  P.descargas = function () {
+    const f = page(), m = AZ.store.meta;
+    f.appendChild(ui.hero({ kicker: "Los datos · Descarga de datos", h: { pre: "Descarga", italic: "las bases de datos", bold: "" },
+      lead: "Las tres bases de datos elaboradas por el equipo, una por periodo, y una versión unificada lista para analizar." }));
+    const s = sec(), c = cont();
+    c.appendChild(el("h2", { text: "Bases de datos originales" }));
+    c.appendChild(el("p", { class: "narrow", text: "Las planillas tal como las construyó el equipo de investigación. Cada archivo incluye, además de los registros, una hoja con las obras documentadas que no se pudieron consultar." }));
+    const g = el("div", { class: "grid grid-3", style: "margin-top:18px" });
+    (m.descargas || []).forEach(d => {
+      const info = T.periodos[d.periodo], sub = AZ.store.all.filter(r => r.periodo === d.periodo);
+      const prelim = /preliminar/.test(d.archivo), ext = d.archivo.split(".").pop();
+      const card = el("div", { class: "card period-card" });
+      card.style.setProperty("--pc", AZ.COLORS.periodo[d.periodo]);
+      card.appendChild(el("h3", { text: "Periodo " + d.periodo.toLowerCase() }));
+      card.appendChild(el("div", { class: "years", text: info.anios }));
+      card.appendChild(el("p", { class: "muted", style: "font-size:.92rem", text: `${sub.length} registros de ${new Set(sub.map(r => r.pub)).size} publicaciones.` + (prelim ? " Versión preliminar: aún se están corroborando algunos datos." : "") }));
+      card.appendChild(el("a", { class: "btn", href: "data/original/" + encodeURIComponent(d.archivo), download: "", text: "Descargar ." + ext, style: "margin-top:6px" }));
+      g.appendChild(card);
+    });
+    c.appendChild(g);
+
+    c.appendChild(ui.divider());
+    c.appendChild(el("h2", { text: "Base unificada" }));
+    const u = el("div", { class: "narrow" });
+    u.innerHTML = `<p>Un solo archivo CSV con los ${AZ.num(m.todo.n_registros)} registros de los tres periodos, tal como se usan en los gráficos y en el buscador: con los nombres unificados, las abreviaturas desarrolladas y el país de publicación. El <a href="#/metodologia?s=proceso">tratamiento aplicado</a> se describe en «Cómo leer los datos».</p>`;
+    c.appendChild(u);
+    const row = el("div", { class: "btn-row", style: "margin-top:4px" });
+    row.appendChild(el("a", { class: "btn", href: "data/az_rulpazugun.csv", download: "", text: "Descargar base unificada (.csv)" }));
+    row.appendChild(el("a", { class: "btn btn--ghost", href: "#/explorar", text: "Descargar una selección desde el buscador" }));
+    c.appendChild(row);
+
+    c.appendChild(ui.divider());
+    c.appendChild(ui.callout('<p><strong>Antes de usar los datos</strong>, revisa <a href="#/metodologia">Cómo leer los datos</a>: allí se explican los periodos, las abreviaturas, el alcance territorial (Chile y fuera de Chile) y los criterios de inclusión.</p>'));
+    s.appendChild(c); f.appendChild(s);
     return f;
   };
 

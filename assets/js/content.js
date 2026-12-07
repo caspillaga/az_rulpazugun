@@ -30,17 +30,17 @@
   ];
 
   T.equipo = [
-    { nombre: "Belén Villena Araya", rol: "Responsable del proyecto", foto: "assets/img/equipo/belen-villena.jpg", pos: "50% 30%",
+    { nombre: "Belén Villena Araya", rol: "Responsable del proyecto", foto: "assets/img/equipo/belen-villena.jpg",
       bio: "Doctora en Comunicación Lingüística y Mediación Multilingüe por la Universitat Pompeu Fabra y profesora asociada de la Universidad de Playa Ancha. Especialista en lingüística aplicada, traducción, terminología, neología y lexicografía de lenguas minorizadas, particularmente del mapuzugun. Cuenta con una amplia trayectoria en investigación, docencia universitaria y proyectos nacionales e internacionales sobre traducción, planificación lingüística y revitalización de lenguas originarias." },
-    { nombre: "Alina Namuncura Rodenkirchen", rol: "Recopiladora y analista de metadatos", foto: "assets/img/equipo/alina-namuncura.jpg", pos: "50% 30%",
+    { nombre: "Alina Namuncura Rodenkirchen", rol: "Recopiladora y analista de metadatos", foto: "assets/img/equipo/alina-namuncura.jpg",
       bio: "Alina Namuncura Rodenkirchen, originaria de Panguipulli, es magíster en Ciencias Regionales de América Latina por la Universidad de Colonia, Alemania, y profesora de idiomas. Cuenta con experiencia en investigación histórica, docencia y educación intercultural. Actualmente es educadora tradicional y docente universitaria, participa en iniciativas de revitalización del mapunzugun y colabora en procesos de búsqueda y reunificación de familias mapuche." },
-    { nombre: "Cristian Oyarzo", rol: "Recopilador y analista de metadatos", foto: "assets/img/equipo/cristian-oyarzo.jpg", pos: "50% 25%",
+    { nombre: "Cristian Oyarzo", rol: "Recopilador y analista de metadatos", foto: "assets/img/equipo/cristian-oyarzo.jpg",
       bio: "Cristian Oyarzo (1974) es lingüista y escritor oriundo de Purranque. En 2022 publica la novela Purranque (Emecé Cruz del Sur - Grupo Planeta). En 2023 trabajó como editor del libro de epew Fillke mongen ñi dungun (Azkasis, 2023), de Héctor Mariano. En 2025 obtiene Beca de Creación Literaria del Fondo del Libro para la escritura de un libro de cuentos de pronta publicación." },
-    { nombre: "Javier Aguirre Ortiz", rol: "Recopilador y analista de metadatos", foto: "assets/img/equipo/javier-aguirre.jpg", pos: "80% 30%",
+    { nombre: "Javier Aguirre Ortiz", rol: "Recopilador y analista de metadatos", foto: "assets/img/equipo/javier-aguirre.jpg",
       bio: "Javier Aguirre Ortiz (Bilbao, País Vasco, 1973). Licenciado en Filología Hispánica por la Universidad de Deusto (1997) y en Filología Inglesa por la UNED (2006). Ha ejercido como profesor de idiomas en España, Francia y Chile, donde reside desde 2009. Es doctor en Estudios Interculturales (Universidad Católica de Temuco, 2022) con una tesis sobre el rol del mapuzugun en poesía mapuche, tema que sigue investigando." },
-    { nombre: "Elisa Loncon Antileo", rol: "Traductora al mapuzugun", foto: "assets/img/equipo/elisa-loncon.jpg", pos: "50% 18%",
+    { nombre: "Elisa Loncon Antileo", rol: "Traductora al mapuzugun", foto: "assets/img/equipo/elisa-loncon.jpg",
       credito: "Gentileza de Paz Errázuriz", bio: "" },
-    { nombre: "Carlos Aspillaga Valdés", rol: "Desarrollador web y analista de metadatos", foto: "", bio: "" }
+    { nombre: "Carlos Aspillaga Valdés", rol: "Soporte tecnológico", foto: "assets/img/equipo/carlos-aspillaga.jpg", bio: "" }
   ];
 
   // Periodos (Villena, 2017)

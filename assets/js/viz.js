@@ -145,7 +145,7 @@
   // Ranking de personas e instituciones
   V.peopleRanking = function (arr, opts) {
     opts = opts || {};
-    const col = p => p.tipo === "institucion" ? C.cian : (p.pueblo === "Sí" ? C.fucsia : (p.pueblo === "No" ? C.azul : C.gris));
+    const col = p => p.tipo === "institucion" ? C.cielo : (p.pueblo === "Sí" ? C.fucsia : (p.pueblo === "No" ? C.azul : C.gris));
     const data = arr.map(p => ({ value: p.count, name: p.canon, itemStyle: { color: col(p), borderRadius: 0 } }));
     const option = {
       grid: { left: 16, right: 44, top: 8, bottom: 6, containLabel: true },
@@ -164,7 +164,7 @@
     const legend = [];
     if (arr.some(p => p.tipo !== "institucion" && p.pueblo === "Sí")) legend.push({ color: C.fucsia, label: "Persona mapuche" });
     if (arr.some(p => p.tipo !== "institucion" && p.pueblo === "No")) legend.push({ color: C.azul, label: "Persona no mapuche" });
-    if (arr.some(p => p.tipo === "institucion")) legend.push({ color: C.cian, label: "Institución o colectivo" });
+    if (arr.some(p => p.tipo === "institucion")) legend.push({ color: C.cielo, label: "Institución o colectivo" });
     if (arr.some(p => p.tipo !== "institucion" && p.pueblo === "Sin dato")) legend.push({ color: C.gris, label: "Sin dato de pueblo" });
     return { option, table, clickPeople: true, legend };
   };
