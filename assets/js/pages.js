@@ -180,7 +180,7 @@
     }));
 
     c.appendChild(V.catAnalysis({
-      id: "textos_ambito", dimId: "ambito", maxCats: 6,
+      id: "textos_ambito", dimId: "ambito", maxCats: 8,
       title: { pre: "De la doctrina a", italic: "nuevos ámbitos de uso", bold: "" },
       sub: "Composición de cada periodo por ámbito. Lo religioso domina el periodo misional; lo tradicional mapuche, el etnográfico; en el institucional se suman la literatura, los textos editoriales, la educación y el derecho.",
       noteDecada: "Composición de cada década por ámbito (solo décadas con registros; n indica cuántos).",
@@ -267,7 +267,7 @@
 
     c.appendChild(ui.divider());
     c.appendChild(V.catAnalysis({
-      id: "lengua_formato", dimId: "formato", maxCats: 6,
+      id: "lengua_formato", dimId: "formato", maxCats: 8,
       title: { pre: "Cómo conviven", italic: "las lenguas", bold: "en la página" },
       sub: "Composición de cada periodo según el formato de presentación. Las columnas caracterizan la etapa etnográfica; las páginas enfrentadas y los textos consecutivos, la institucional.",
       breakdown: ["ambito", "direccion"]

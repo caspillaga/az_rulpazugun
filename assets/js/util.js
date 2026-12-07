@@ -37,7 +37,7 @@ window.AZ = window.AZ || {};
   };
   // Gama de azules (de distinto valor, para que se distingan también por claridad);
   // el fucsia queda como único acento y solo donde hay una categoría que destacar.
-  AZ.palette = ["#1D4ED8","#93C5FD","#0B1F4B","#06A0C4","#7C8CF0"];   // 5 tonos; el resto se agrupa en «Otros»
+  AZ.palette = ["#1D4ED8","#93C5FD","#0B1F4B","#0FA968","#E6007E","#06A0C4","#F29CCB"];   // azules primero; verde y fucsia entran cuando hay muchas categorías
   const C = AZ.C, G = C.gris;
   // El color sigue a la entidad (no a su posición en el gráfico)
   AZ.COLORS = {
@@ -50,8 +50,8 @@ window.AZ = window.AZ || {};
       "Institución o colectivo":C.cielo, "No especificado":C.tinta, "Sin dato":G },
     estatus: { "Declarada":C.tinta, "Documentada en fuente externa":C.azul, "Inferida":C.cielo,
       "Presumible":C.fucsia, "Sin otros agentes registrados":G },
-    alfabeto: { "Propio":C.cielo, "Alfabeto Mapuche Unificado":C.azul, "Azümchefe":C.tinta, "Ragileo":C.celeste,
-      "ILV":C.cian, "Fonológico / fonético":C.marino, "Otro":G, "Sin dato":G },
+    alfabeto: { "Propio":C.cielo, "Alfabeto Mapuche Unificado":C.azul, "Azümchefe":C.fucsia, "Ragileo":C.verde,
+      "ILV":C.tinta, "Fonológico / fonético":C.cian, "Otro":G, "Sin dato":G },
     primera_lengua: { "Mapuzugun primero":C.azul, "Español primero":C.cielo,
       "Otra lengua primero":C.tinta, "Alterna":C.cian, "Sin dato":G },
     autotrad: { "Autotraducción":C.tinta, "Traduce otra persona":C.celeste,
