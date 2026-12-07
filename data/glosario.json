@@ -1,0 +1,365 @@
+{
+ "abreviaturas": [
+  [
+   "ESP",
+   "Español"
+  ],
+  [
+   "ALEM",
+   "Alemán"
+  ],
+  [
+   "FEM",
+   "Femenino"
+  ],
+  [
+   "INDET",
+   "No es posible determinar"
+  ],
+  [
+   "INGL",
+   "Inglés"
+  ],
+  [
+   "IT",
+   "Italiano"
+  ],
+  [
+   "LAT",
+   "Latín"
+  ],
+  [
+   "LM",
+   "Lengua meta"
+  ],
+  [
+   "LO",
+   "Lengua de origen"
+  ],
+  [
+   "MAP",
+   "Mapuzugun"
+  ],
+  [
+   "MASC",
+   "Masculino"
+  ]
+ ],
+ "formatos": [
+  [
+   "Tx_CONS",
+   "Textos consecutivos",
+   "Presentación de un texto y, a continuación, su versión en la(s) otra(s) lengua(s)."
+  ],
+  [
+   "P_CONS",
+   "Párrafos consecutivos",
+   "Alternancia de párrafos en ambas lenguas."
+  ],
+  [
+   "Pg_ENF",
+   "Páginas enfrentadas",
+   "Presentación de las lenguas en páginas situadas una frente a la otra."
+  ],
+  [
+   "COL",
+   "Columnas",
+   "Organización del texto original y su traducción mediante columnas en una misma página. Mediante una nota se especifica si el formato corresponde a doble y triple columna."
+  ],
+  [
+   "INTER",
+   "Interlineal",
+   "Presentación de la traducción o glosa entre líneas. Mediante una nota se especifica el número de traducciones que se presentan y si esta es literal, libre o de otro tipo."
+  ],
+  [
+   "GL_MG",
+   "Glosa marginal",
+   "La traducción de presenta mediante glosas a la izquierda o a la derecha del texto central en lengua de origen."
+  ],
+  [
+   "IND",
+   "Independiente",
+   "Presentación independiente de una sola lengua, sin un texto paralelo."
+  ],
+  [
+   "E_CONS",
+   "Enunciados consecutivos",
+   "Presentación en la que cada unidad discursiva breve del texto de una lengua –intervención, pregunta, respuesta, o frase– aparece inmediatamente seguida por su traducción en la(s) otra(s) lengua(s)."
+  ]
+ ],
+ "estatus": [
+  [
+   "Declarada",
+   "La fuente primaria analizada –portada, prólogo, advertencia, nota, aparato crítico o cuerpo del texto– menciona explícitamente que la persona participó en la traducción de la obra."
+  ],
+  [
+   "Documentada en fuente externa",
+   "La fuente primaria analizada no declara esa participación, pero otra fuente verificable –catálogo, estudio crítico, correspondencia, archivo, biografía, edición posterior u otro testimonio documental– atribuye explícitamente a la persona una intervención en la traducción."
+  ],
+  [
+   "Inferida",
+   "La fuente primaria no declara participación traductora, pero entrega indicios concretos de intervención en el proceso de traducción, corrector, conocedor de la lengua, auxiliar de recopilación o mediador directo del texto."
+  ],
+  [
+   "Presumible",
+   "No hay evidencia individual concreta, pero por el tipo de obra, el contexto de producción, la dificultad lingüística o la modalidad de recopilación es razonable suponer la colaboración de hablantes mapuche no individualizados."
+  ]
+ ],
+ "generos": [
+  [
+   "Editorial",
+   "Leyenda de imagen",
+   "Texto breve que identifica, describe o contextualiza una imagen publicada."
+  ],
+  [
+   "Educativo",
+   "Oraciones",
+   "Enunciados con estructura oracional empleados en actividades de enseñanza o práctica lingüística."
+  ],
+  [
+   "Etnográfico Histórico",
+   "Descripción",
+   "Texto o segmento que presenta rasgos, propiedades o características de personas, objetos, lugares o prácticas."
+  ],
+  [
+   "Etnográfico Histórico",
+   "Narración",
+   "Texto o segmento que relata acontecimientos relacionados en una sucesión temporal."
+  ],
+  [
+   "Lingüístico",
+   "Oraciones elicitadas",
+   "Enunciados producidos o traducidos en respuesta a una solicitud del investigador para obtener datos lingüísticos."
+  ],
+  [
+   "Lingüístico",
+   "Oraciones elicitadas en formato de diálogo",
+   "Serie de intervenciones solicitadas para representar intercambios conversacionales y documentar estructuras lingüísticas."
+  ],
+  [
+   "Literario",
+   "Cuento",
+   "Relato breve con una historia organizada en torno a personajes y sucesos, habitualmente de carácter ficticio."
+  ],
+  [
+   "Literario",
+   "Poesía",
+   "Composición literaria que utiliza recursos rítmicos, expresivos y figurativos para construir una experiencia estética."
+  ],
+  [
+   "Personal",
+   "Carta",
+   "Comunicación escrita dirigida a una persona o destinatario determinado para transmitir información, solicitudes o sentimientos."
+  ],
+  [
+   "Religioso",
+   "Catecismo",
+   "Texto de instrucción religiosa que expone sistemáticamente las creencias y normas de la fe, a menudo mediante preguntas y respuestas."
+  ],
+  [
+   "Religioso",
+   "Confesionario",
+   "Texto de apoyo a la confesión religiosa, que organiza preguntas, orientaciones o fórmulas para examinar y declarar faltas."
+  ],
+  [
+   "Religioso",
+   "Cántico",
+   "Composición verbal destinada al canto, de contenido religioso o devocional."
+  ],
+  [
+   "Religioso",
+   "Examen doctrinal",
+   "Serie estructurada de preguntas o pruebas destinadas a comprobar conocimientos de la doctrina religiosa."
+  ],
+  [
+   "Religioso",
+   "Fórmula ritual de administración de sacramentos",
+   "Enunciado verbal fijado por la práctica litúrgica para realizar o acompañar un sacramento."
+  ],
+  [
+   "Religioso",
+   "Guion litúrgico",
+   "Texto que ordena las intervenciones, secuencias y fórmulas previstas para una celebración religiosa."
+  ],
+  [
+   "Religioso",
+   "Himno",
+   "Composición de carácter solemne, destinada generalmente al canto colectivo, que expresa alabanza, adhesión o conmemoración."
+  ],
+  [
+   "Religioso",
+   "Lista doctrinal",
+   "Enumeración de nociones, mandamientos, preceptos o contenidos de doctrina religiosa para su enseñanza o memorización."
+  ],
+  [
+   "Religioso",
+   "Manual de instrucción bíblica infantil",
+   "Obra didáctica dirigida a niños que introduce historias, conceptos y enseñanzas bíblicas mediante explicaciones y actividades o lecturas."
+  ],
+  [
+   "Religioso",
+   "Oración",
+   "Texto de súplica, alabanza, agradecimiento o comunicación con una divinidad, que puede recitarse individual o colectivamente."
+  ],
+  [
+   "Religioso",
+   "Plática doctrinal",
+   "Exposición oral o escrita, generalmente accesible, que explica una enseñanza religiosa con intención formativa."
+  ],
+  [
+   "Religioso",
+   "Profesión de fe",
+   "Declaración verbal o escrita de adhesión a las creencias fundamentales de una religión."
+  ],
+  [
+   "Religioso",
+   "Sermón",
+   "Discurso religioso dirigido a una audiencia para explicar enseñanzas de fe y exhortar a una conducta."
+  ],
+  [
+   "Religioso",
+   "Texto bíblico",
+   "Pasaje o libro perteneciente a las escrituras bíblicas, presentado íntegro, en selección o en traducción."
+  ],
+  [
+   "Religioso",
+   "Texto catequético-narrativo",
+   "Relato organizado para enseñar contenidos religiosos mediante episodios, personajes y acontecimientos de historia sagrada."
+  ],
+  [
+   "Tradicional mapuche",
+   "Epew",
+   "Relato tradicional mapuche de carácter ficticio o imaginativo, frecuentemente con animales y enseñanzas culturales."
+  ],
+  [
+   "Tradicional mapuche",
+   "Gillatu",
+   "Expresión verbal de ruego, invocación o petición situada en prácticas rituales mapuche."
+  ],
+  [
+   "Tradicional mapuche",
+   "Gülam",
+   "Consejo o discurso orientador mediante el cual se transmiten normas, saberes o recomendaciones para la vida."
+  ],
+  [
+   "Tradicional mapuche",
+   "Imprecación",
+   "Expresión que invoca un mal, una sanción o una desgracia sobre alguien, en un contexto discursivo determinado."
+  ],
+  [
+   "Tradicional mapuche",
+   "Lamentación",
+   "Discurso o canto que expresa dolor, pérdida, tristeza o aflicción ante un acontecimiento."
+  ],
+  [
+   "Tradicional mapuche",
+   "Nütxam",
+   "Relato o conversación mapuche sobre hechos, experiencias y memorias considerados reales o significativos."
+  ],
+  [
+   "Tradicional mapuche",
+   "Nütxamkan",
+   "Intercambio oral o conversación en mapudungún orientado a comunicar experiencias, noticias o asuntos compartidos."
+  ],
+  [
+   "Tradicional mapuche",
+   "Pentukun",
+   "Intercambio protocolar de saludo y preguntas sobre el bienestar de la persona, su familia y comunidad."
+  ],
+  [
+   "Tradicional mapuche",
+   "Pentukuwün",
+   "Intercambio formal y recíproco de saludos, noticias y preguntas sobre el bienestar en una visita o encuentro."
+  ],
+  [
+   "Tradicional mapuche",
+   "Proverbio",
+   "Enunciado breve y tradicional que expresa una enseñanza, observación o saber de alcance general."
+  ],
+  [
+   "Tradicional mapuche",
+   "Refrán",
+   "Dicho breve de uso tradicional que condensa una observación o enseñanza popular."
+  ],
+  [
+   "Tradicional mapuche",
+   "Wewpin",
+   "Discurso mapuche público y formal, realizado en situaciones sociales o rituales por hablantes reconocidos por su competencia oratoria."
+  ],
+  [
+   "Tradicional mapuche",
+   "Ül",
+   "Composición verbal cantada mapuche que puede expresar experiencias, afectos, memorias o contenidos ceremoniales."
+  ]
+ ],
+ "obras": [
+  [
+   "Pavez Ojeda (2008: 64)",
+   [
+    "Pavez Ojeda, J. (Comp.). (2008). Cartas mapuche: Siglo XIX. Santiago de Chile: CoLibris y Ocho Libros Editores."
+   ]
+  ],
+  [
+   "Ortiz (2023)",
+   [
+    "Ortiz, J. M. (2023). “La roca inexpugnable de las Sagradas Escrituras”: Una aproximación desde las ideologías lingüísticas a las traducciones bíblicas de la misión anglicana en territorio mapuche (1895–1918). En G. Payàs y D. Zaslavsky (Eds.), Perspectivas traductológicas desde América Latina (pp. 113-134). Ciudad de México y Temuco: Bonilla Artigas Editores y Ediciones Universidad Católica de Temuco."
+   ]
+  ],
+  [
+   "Foerster (1986)",
+   [
+    "Foerster, R. (1986). La misión anglicana, primera iglesia protestante entre los mapuches. Nütram, 2(3), 14-28."
+   ]
+  ],
+  [
+   "Durán (1997: 64)",
+   [
+    "Durán, J. G. (1997). Catecismos pampas (1870–1885): Circunstancias históricas y alcances pastorales. Teología, 34(69), 5-69."
+   ]
+  ],
+  [
+   "«Complementos pastorales» del Tercer Concilio Limense, 1584–1585",
+   [
+    "Concilio Provincial de Lima. (1584). Doctrina christiana, y catecismo para instruccion de los indios, y de las demas personas, que han de ser enseñadas en nuestra sancta fé. Con un confessionario, y otras cosas necessarias para los que doctrinan, que se contienen en la pagina siguiente. Compuesto por auctoridad del Concilio Prouincial, que se celebró en la Ciudad de los Reyes, el año de 1583, y por la misma traduzido en las dos lenguas generales de este reyno, quichua y aymara. Antonio Ricardo.",
+    "Concilio Provincial de Lima. (1585). Confessionario para los curas de indios. Con la instrucion contra sus ritos, y exhortacion para ayudar a bien morir, y summa de sus privilegios, y forma de impedimentos del matrimonio. Compuesto y traduzido en las lenguas quichua y aymara. Por autoridad del Concilio Provincial de Lima, del año de 1583. Antonio Ricardo.",
+    "Concilio Provincial de Lima. (1585). Tercero cathecismo y exposicion de la Doctrina Christiana, por sermones. Para qve los cvras y otros ministros prediquen y enseñen a los Yndios y a las demas personas, conforme a lo qve en el Sancto Concilio Prouincial de Lima se proueyo. Antonio Ricardo, primero impressor en estos reynos del Piru."
+   ]
+  ],
+  [
+   "Historia Sagrada, de F. J. Knecht",
+   [
+    "Knecht, F. J. (1895). Compendio de historia sagrada para uso de los niños que frecuentan las escuelas católicas (V. Ortí y Escolano, Trad.; 9.ª ed.). Friburgo de Brisgovia: B. Herder, Librero-Editor Pontificio."
+   ]
+  ],
+  [
+   "The peep of day: or, a series of the earliest religious instruction the infant mind is capable of receiving, with verses illustrative of the subjects, de Favell Lee Mortimer",
+   [
+    "Mortimer, F. L. (1845). The peep of day: Or, a series of the earliest religious instruction the infant mind is capable of receiving, with verses illustrative of the subjects. New York: John S. Taylor & Co."
+   ]
+  ],
+  [
+   "Canciones de Arauco, de Samuel A. Lillo, 1908",
+   [
+    "Lillo, S. A. (1908). Canciones de Arauco. Santiago de Chile: Imprenta Cervantes."
+   ]
+  ],
+  [
+   "Chile Heroico, de Samuel Lillo, 1911",
+   [
+    "Lillo, S. A. (1911). Chile heroico. Santiago de Chile: Imprenta, Litografía y Encuadernación Barcelona."
+   ]
+  ],
+  [
+   "Gramática (1903)",
+   [
+    "Augusta, F. J. de. (1903). Gramática araucana. Valdivia: Imprenta Central J. Lampert."
+   ]
+  ],
+  [
+   "Diccionario de Augusta (1916)",
+   [
+    "Augusta, F. J. de. (1916). Diccionario araucano-español y español-araucano. Santiago de Chile: Imprenta Universitaria."
+   ]
+  ]
+ ]
+}

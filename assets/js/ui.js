@@ -5,18 +5,14 @@
   const el = AZ.el;
 
   U.hero = function (cfg) {
-    const hero = el("section", { class: "hero" });
-    hero.appendChild(el("div", { id: "hero-sky" }));
+    const hero = el("section", { class: "hero" + (cfg.home ? "" : " hero--page") });
     const c = el("div", { class: "container" });
     if (cfg.kicker) c.appendChild(el("div", { class: "kicker", text: cfg.kicker }));
-    c.appendChild(typeof cfg.h === "string" ? el("h1", { text: cfg.h })
-      : AZ.heading(1, cfg.h.pre, cfg.h.italic, cfg.h.bold));
+    c.appendChild(typeof cfg.h === "string" ? el("h1", { text: cfg.h }) : AZ.heading(1, cfg.h.pre, cfg.h.italic, cfg.h.bold));
     if (cfg.lead) c.appendChild(el("p", { class: "lead", text: cfg.lead }));
     if (cfg.buttons) {
       const row = el("div", { class: "btn-row" });
-      cfg.buttons.forEach(b => row.appendChild(
-        el("a", { class: "btn" + (b.ghost ? " btn--ghost" : ""), href: b.href, text: b.text,
-          download: b.download || null })));
+      cfg.buttons.forEach(b => row.appendChild(el("a", { class: "btn" + (b.ghost ? " btn--ghost" : ""), href: b.href, text: b.text })));
       c.appendChild(row);
     }
     hero.appendChild(c);
@@ -26,7 +22,7 @@
   U.statGrid = function (stats) {
     const g = el("div", { class: "kpis" });
     stats.forEach(s => {
-      const node = el(s.href ? "a" : "div", { class: "stat", href: s.href || null });
+      const node = el(s.href ? "a" : "div", { class: "stat" + (s.acc ? " acc" : ""), href: s.href || null });
       node.appendChild(el("span", { class: "val", text: s.val }));
       node.appendChild(el("span", { class: "lbl", html: s.lbl }));
       g.appendChild(node);
@@ -35,202 +31,244 @@
   };
 
   U.divider = () => el("div", { class: "divider", "aria-hidden": "true" });
+  U.callout = (html, acc) => el("div", { class: "callout" + (acc ? " acc" : ""), html });
 
-  U.callout = (html, kelu) => el("div", { class: "callout" + (kelu ? " kelu" : ""), html });
-
-  // Navegación entre secciones de Análisis (se muestra al pie de cada subsección)
   U.sectionNav = function (current) {
-    const ANALISIS = [["obras", "Las obras"], ["lengua", "La lengua"], ["escritores", "Escritores"],
-      ["traductores", "Traductores"], ["reconocimiento", "Reconocimiento"]];
     const s = el("section", { class: "section section--alt" });
     const c = el("div", { class: "container" });
     c.appendChild(el("h3", { class: "sn-title", text: "Seguir explorando" }));
     const row = el("div", { class: "section-nav-row" });
-    ANALISIS.forEach(([r, label]) => {
-      if (r === current) return;
-      row.appendChild(el("a", { class: "section-nav-btn", href: "#/" + r, text: label }));
-    });
-    row.appendChild(el("a", { class: "section-nav-btn alt", href: "#/explorar", text: "Explorar datos →" }));
+    AZ.ANALISIS.forEach(([r, label]) => { if (r !== current) row.appendChild(el("a", { class: "section-nav-btn", href: "#/" + r, text: label })); });
+    row.appendChild(el("a", { class: "section-nav-btn alt", href: "#/explorar", text: "Ir al buscador →" }));
     c.appendChild(row); s.appendChild(c);
     return s;
   };
+  AZ.ANALISIS = [["obras", "Los textos"], ["lengua", "Lenguas y escritura"], ["autores", "Autoras y autores"],
+    ["traductores", "Traductoras y traductores"], ["mediacion", "Mediación y reconocimiento"]];
 
-  U.sectionIntro = function (containerCls, h, sub) {
-    const s = el("div", { class: containerCls || "" });
-    s.appendChild(typeof h === "string" ? el("h2", { text: h }) : AZ.heading(2, h.pre, h.italic, h.bold));
-    if (sub) s.appendChild(el("p", { class: "muted", html: sub }));
-    return s;
-  };
-
-  U.personCard = function (p) {
-    const card = el("div", { class: "person" });
+  U.memberCard = function (m) {
+    const card = el("article", { class: "member" });
     const photo = el("div", { class: "photo" });
-    if (p.photo) photo.appendChild(el("img", { src: p.photo, alt: p.canon, loading: "lazy" }));
-    else photo.textContent = (p.canon || "?").slice(0, 1);
+    if (m.foto) {
+      const img = el("img", { src: m.foto, alt: "Retrato de " + m.nombre, loading: "lazy" });
+      if (m.pos) img.style.objectPosition = m.pos;
+      photo.appendChild(img);
+      if (m.credito) photo.appendChild(el("span", { class: "credit", text: m.credito }));
+    } else photo.textContent = m.nombre.slice(0, 1);
     card.appendChild(photo);
-    const body = el("div", { class: "pbody" });
-    body.appendChild(el("div", { class: "pname", text: p.canon }));
-    if (p.role) body.appendChild(el("div", { class: "prole", text: p.role }));
-    if (p.pueblo === "Sí") body.appendChild(el("span", { class: "badge mapu-yes", text: "Pueblo mapuche" }));
-    else if (p.tipo === "institucion") body.appendChild(el("span", { class: "badge inst", text: "Institución" }));
+    const body = el("div", { class: "mbody" });
+    body.appendChild(el("div", { class: "mname", text: m.nombre }));
+    body.appendChild(el("div", { class: "mrole", text: m.rol }));
+    if (m.bio) body.appendChild(el("p", { class: "mbio", text: m.bio }));
+    else body.appendChild(el("span", { class: "pending", text: "Reseña biográfica pendiente" }));
     card.appendChild(body);
-    if (p.onclick) { card.style.cursor = "pointer"; card.addEventListener("click", p.onclick); }
     return card;
   };
 
-  U.gallery = function (items) {
-    const g = el("div", { class: "gallery" });
-    items.forEach(it => {
-      const gi = el("div", { class: "gitem" });
-      const ph = el("div", { class: "ph" });
-      if (it.img) ph.appendChild(el("img", { src: it.img, alt: it.title, style: "width:100%;height:100%;object-fit:cover" }));
-      else ph.textContent = it.placeholder || "Imagen pendiente";
-      gi.appendChild(ph);
-      const cap = el("div", { class: "cap" });
-      cap.appendChild(el("b", { text: it.title }));
-      cap.appendChild(document.createTextNode(it.caption || ""));
-      gi.appendChild(cap);
-      g.appendChild(gi);
-    });
-    return g;
+  // tabla de referencia simple
+  U.refTable = function (columns, rows, classes) {
+    const wrap = el("div", { class: "table-scroll" });
+    const t = el("table", { class: "ref-table" });
+    const hr = el("tr"); columns.forEach(c => hr.appendChild(el("th", { text: c }))); t.appendChild(hr);
+    rows.forEach(r => { const tr = el("tr");
+      r.forEach((c, i) => tr.appendChild(el("td", { class: (classes && classes[i]) || null, text: c }))); t.appendChild(tr); });
+    wrap.appendChild(t);
+    return wrap;
   };
 
-  // ---------------- EXPLORADOR DE DATOS ----------------
+  // ---------------- BUSCADOR ----------------
+  const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const people = (ps) => Array.from(new Set(ps.map(p => p.canon)));
+
   U.explorer = function () {
-    const recs = AZ.store.records;
     const wrap = el("div");
     const toolbar = el("div", { class: "explorer-toolbar" });
-    const search = el("input", { type: "search", placeholder: "Buscar por título, autor, traductor, referencia…", "aria-label": "Buscar" });
+    const search = el("input", { type: "search", placeholder: "Buscar por título, persona, género discursivo, editorial, referencia…", "aria-label": "Buscar" });
     toolbar.appendChild(search);
 
-    const filterDefs = [
-      ["fuente", "Corpus", r => [r.fuente]],
-      ["ambito", "Ámbito", r => r.ambito.length ? r.ambito : ["Sin dato"]],
-      ["direccion", "Dirección", r => [r.direccion]],
-      ["estatus_atribucion", "Estatus", r => [r.estatus_atribucion]],
-      ["grafemario", "Grafemario", r => [r.grafemario]]
-    ];
+    const filterDefs = [["periodo", "Periodo"], ["ambito", "Ámbito"], ["direccion", "Dirección"], ["alfabeto", "Alfabeto"],
+      ["formato", "Formato"], ["trad_pueblo", "Traducción: pueblo"], ["estatus", "Estatus de atribución"], ["pais", "País"]];
     const selects = {};
-    filterDefs.forEach(([id, label, get]) => {
-      const vals = Array.from(AZ.countBy(recs, get).keys()).sort();
+    filterDefs.forEach(([id, label]) => {
       const s = el("select", { "aria-label": label });
-      s.appendChild(el("option", { value: "", text: label + ": todos" }));
-      vals.forEach(v => s.appendChild(el("option", { value: v, text: v })));
-      s.addEventListener("change", update);
-      selects[id] = { sel: s, get };
-      toolbar.appendChild(s);
+      s.addEventListener("change", () => { update(); });
+      selects[id] = s; toolbar.appendChild(s);
     });
+    function fillSelects() {
+      const recs = AZ.records();
+      filterDefs.forEach(([id, label]) => {
+        const s = selects[id], cur = s.value;
+        const vals = AZ.sortedEntries(AZ.catCount(recs, id));
+        AZ.clear(s);
+        s.appendChild(el("option", { value: "", text: label + ": todos" }));
+        vals.forEach(([v, n]) => s.appendChild(el("option", { value: v, text: `${v} (${n})` })));
+        s.value = vals.some(e => e[0] === cur) ? cur : "";
+      });
+      selects.pais.classList.toggle("hidden", !AZ.scope.fuera);
+    }
+    const clearBtn = el("button", { class: "linkbtn", text: "Limpiar", onclick: () => {
+      search.value = ""; Object.values(selects).forEach(s => s.value = ""); update(); } });
+    toolbar.appendChild(clearBtn);
     wrap.appendChild(toolbar);
 
-    // Prefiltro entrante (desde un gráfico)
-    if (AZ.filters.pending) {
-      const pf = AZ.filters.pending;
-      if (pf.persona) search.value = pf.persona;
-      Object.keys(pf).forEach(k => { if (selects[k]) selects[k].sel.value = pf[k]; });
-      AZ.filters.pending = null;
-    }
-
-    const info = el("p", { class: "muted", style: "margin:6px 0" });
-    wrap.appendChild(info);
+    const infoRow = el("div", { style: "display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:4px 0 8px" });
+    const info = el("span", { class: "muted", style: "font-size:.9rem" });
+    const dl = el("button", { class: "linkbtn", text: "Descargar esta selección (CSV)" });
+    infoRow.append(info, dl); wrap.appendChild(infoRow);
 
     const tableWrap = el("div", { class: "table-wrap" });
     const table = el("table", { class: "explorer" });
-    tableWrap.appendChild(table);
-    wrap.appendChild(tableWrap);
+    tableWrap.appendChild(table); wrap.appendChild(tableWrap);
 
     const cols = [
-      ["anio", "Año", r => r.anio || "s.f."],
-      ["titulo_display", "Título", r => r.titulo_display],
-      ["fuente", "Corpus", r => r.fuente],
-      ["direccion", "Dirección", r => r.direccion],
-      ["ambito_principal", "Ámbito", r => r.ambito_principal],
-      ["autor", "Autor/a", r => r.autores.map(p => p.canon).join(" · ") || "—"],
-      ["traductor", "Traductor/a", r => r.traductores.map(p => p.canon).join(" · ") || "—"],
-      ["estatus_atribucion", "Estatus", r => r.estatus_atribucion]
+      ["anio", "Año", r => r.anio_raw || "s. f."],
+      ["titulo", "Título", r => r.titulo],
+      ["periodo", "Periodo", r => r.periodo],
+      ["direccion", "Lenguas", r => (r.lo.join("/") || "—") + " → " + (r.lm.join("/") || "—")],
+      ["ambito", "Ámbito · género", r => r.ambito.join(", ") + (r.generos.length ? " · " + r.generos.slice(0, 3).join(", ") + (r.generos.length > 3 ? "…" : "") : "")],
+      ["autor", "Autoría", r => short(people(r.autores))],
+      ["traductor", "Traducción", r => short(people(r.traductores))]
     ];
-    let sortKey = "anio", sortDir = 1;
+    function short(a) { return a.length ? a.slice(0, 2).join(" · ") + (a.length > 2 ? ` (+${a.length - 2})` : "") : "—"; }
+    let sortKey = "anio", sortDir = 1, current = [];
 
+    function hay(r) {
+      if (!r._hay) r._hay = norm([r.titulo, r.referencia, r.mandante.join(" "), r.generos.join(" "), r.ambito.join(" "), r.pais,
+        ...["autores", "colaboradores", "autores_textos", "traductores", "otros_agentes"].flatMap(k => r[k].map(p => p.canon))].join(" | "));
+      return r._hay;
+    }
     function matches(r) {
-      const q = search.value.trim().toLowerCase();
-      if (q) {
-        const hay = [r.titulo, r.referencia, r.mandante,
-          ...r.autores.map(p => p.canon), ...r.traductores.map(p => p.canon),
-          ...r.otros_agentes.map(p => p.canon)].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      for (const id in selects) {
-        const v = selects[id].sel.value;
-        if (v && !selects[id].get(r).includes(v)) return false;
-      }
+      const q = norm(search.value.trim());
+      if (q && !q.split(/\s+/).every(w => hay(r).includes(w))) return false;
+      for (const id in selects) { const v = selects[id].value; if (v && !AZ.DIM[id].get(r).includes(v)) return false; }
       return true;
+    }
+
+    function personList(ps, withStatus) {
+      const span = el("span");
+      const seen = new Set();
+      ps.forEach(p => {
+        const k = p.canon + "|" + (p.estatus || ""); if (seen.has(k)) return; seen.add(k);
+        const one = el("span", { style: "display:block;margin-bottom:2px" });
+        if (p.tipo === "persona") {
+          const a = el("a", { href: "#/explorar", text: p.canon, title: "Ver todos los registros de " + p.canon });
+          a.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); search.value = p.canon;
+            Object.values(selects).forEach(s => s.value = ""); update(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+          one.appendChild(a);
+        } else one.appendChild(document.createTextNode(p.canon));
+        if (p.pueblo === "Sí") one.appendChild(el("span", { class: "tag acc", text: "mapuche", style: "margin-left:6px" }));
+        if (withStatus && p.estatus && p.estatus !== "Sin dato") one.appendChild(el("span", { class: "tag", text: p.estatus, style: "margin-left:6px" }));
+        if (p.rol) one.appendChild(el("span", { class: "muted", text: " — " + p.rol, style: "font-size:.8rem" }));
+        span.appendChild(one);
+      });
+      return span;
     }
 
     function detailRow(r) {
       const tr = el("tr", { class: "detail-row" });
       const td = el("td", { colspan: cols.length });
       const grid = el("div", { class: "detail-grid" });
-      const add = (label, val) => {
-        if (!val || val === "Sin dato" || (Array.isArray(val) && !val.length)) return;
-        const d = el("div");
-        d.appendChild(el("span", { text: label }));
-        d.appendChild(document.createTextNode(Array.isArray(val) ? val.join(" · ") : String(val)));
+      const add = (label, val, wide) => {
+        if (val == null || val === "" || (Array.isArray(val) && !val.length)) return;
+        const d = el("div", { class: wide ? "wide" : null });
+        d.appendChild(el("span", { class: "dl", text: label }));
+        if (val instanceof Node) d.appendChild(val);
+        else d.appendChild(document.createTextNode(Array.isArray(val) ? val.join(" · ") : String(val)));
         grid.appendChild(d);
       };
-      add("Título completo", r.titulo);
-      add("Año (original)", r.anio_raw);
-      add("Mandante / editorial", r.mandante);
-      add("Lengua origen → meta", r.lengua_origen.join("·") + " → " + r.lengua_meta.join("·"));
-      add("Formato bilingüe", r.formato);
-      add("Grafemario", r.grafemario);
+      add("Título", r.titulo, true);
+      add("Año", r.anio_raw);
+      add("Periodo", r.periodo);
+      add("Mandante o editorial", r.mandante);
+      add("País de publicación", r.pais + (r.alcance === "Chile" && r.pais !== "Chile" ? " (anterior a 1816: se muestra junto a Chile)" : ""));
+      add("Lengua de origen → lengua meta", (r.lo.join(" / ") || "—") + " → " + (r.lm.join(" / ") || "—"));
+      add("Formato de presentación", r.formato);
+      add("Orden de las lenguas", r.orden);
+      add("Alfabeto", r.alfabeto);
       add("Ámbito", r.ambito);
-      add("Géneros", r.generos.map(g => g.raw));
-      add("Autores", r.autores.map(p => p.canon + (p.pueblo === "Sí" ? " (mapuche)" : "")));
-      add("Colaboradores", r.colaboradores.map(p => p.canon));
-      add("Traductores", r.traductores.map(p => p.canon + (p.pueblo === "Sí" ? " (mapuche)" : "")));
-      add("Otros agentes de mediación", r.otros_agentes.map(p => p.canon));
-      add("Estatus de atribución", r.estatus_atribucion);
-      add("Reedición", r.reedicion);
-      add("Referencia bibliográfica", r.referencia);
-      td.appendChild(grid);
-      tr.appendChild(td);
+      add("Género discursivo", r.generos);
+      if (r.autores.length) add("Autor/a", personList(r.autores));
+      if (r.colaboradores.length) add("Colaboradores/as", personList(r.colaboradores));
+      if (r.autores_textos.length) add("Autor/a de los textos incorporados", personList(r.autores_textos));
+      if (r.traductores.length) add("Responsable de la traducción", personList(r.traductores));
+      if (r.otros_agentes.length) add("Otros agentes de mediación traductora", personList(r.otros_agentes, true));
+      add("Nota sobre el texto", r.nota, true);
+      add("Nota sobre la autoría", r.nota_autoria, true);
+      add("Nota sobre la traducción", r.nota_traduccion, true);
+      add("Reedición", r.reedicion, true);
+      add("Referencia bibliográfica", r.referencia, true);
+      td.appendChild(grid); tr.appendChild(td);
       return tr;
     }
 
+    function sortVal(r, k) {
+      if (k === "anio") return r.anio || 0;
+      if (k === "autor") return norm((r.autores[0] || {}).canon || "\uffff");
+      if (k === "traductor") return norm((r.traductores[0] || {}).canon || "\uffff");
+      if (k === "ambito") return norm(r.ambito[0] || "\uffff");
+      return norm(r[k]);
+    }
+
     function update() {
-      let rows = recs.filter(matches);
-      rows.sort((a, b) => {
-        let va = a[sortKey], vb = b[sortKey];
-        if (sortKey === "autor") { va = (a.autores[0] || {}).canon || ""; vb = (b.autores[0] || {}).canon || ""; }
-        if (sortKey === "traductor") { va = (a.traductores[0] || {}).canon || ""; vb = (b.traductores[0] || {}).canon || ""; }
-        if (va == null) va = ""; if (vb == null) vb = "";
-        return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir;
-      });
-      info.innerHTML = `Mostrando <b>${rows.length}</b> de ${recs.length} registros`;
+      const recs = AZ.records();
+      current = recs.filter(matches);
+      current.sort((a, b) => { const va = sortVal(a, sortKey), vb = sortVal(b, sortKey); return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir; });
+      const pubs = new Set(current.map(r => r.pub)).size;
+      info.innerHTML = `<b style="color:var(--tinta)">${current.length}</b> registros de ${recs.length} · ${pubs} publicaciones` +
+        (AZ.scope.fuera ? "" : " · solo Chile");
+      Object.values(selects).forEach(s => s.classList.toggle("set", !!s.value));
       AZ.clear(table);
       const thead = el("tr");
       cols.forEach(([k, label]) => {
-        const th = el("th", { text: label + (sortKey === k ? (sortDir > 0 ? " ▲" : " ▼") : "") });
-        th.addEventListener("click", () => {
-          if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = 1; }
-          update();
-        });
+        const th = el("th", { text: label + (sortKey === k ? (sortDir > 0 ? " ▲" : " ▼") : ""), title: "Ordenar por " + label.toLowerCase() });
+        th.addEventListener("click", () => { if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = 1; } update(); });
         thead.appendChild(th);
       });
       table.appendChild(thead);
-      rows.forEach(r => {
-        const tr = el("tr", { class: "exp-row" });
-        cols.forEach(([k, label, get]) => tr.appendChild(el("td", { text: String(get(r)) })));
-        let open = false, dr = null;
-        tr.addEventListener("click", () => {
-          open = !open;
-          if (open) { dr = detailRow(r); tr.after(dr); } else if (dr) { dr.remove(); }
+      if (!current.length) {
+        const tr = el("tr"); tr.appendChild(el("td", { colspan: cols.length, class: "empty-state",
+          text: "Ningún registro coincide con la búsqueda." + (AZ.scope.fuera ? "" : " Prueba a incluir las publicaciones fuera de Chile.") }));
+        table.appendChild(tr); return;
+      }
+      const fragm = document.createDocumentFragment();
+      current.forEach(r => {
+        const tr = el("tr", { class: "exp-row", tabindex: "0" });
+        cols.forEach(([k, label, get]) => {
+          const td = el("td", { class: k === "titulo" ? "t" : null, text: String(get(r)) });
+          if (k === "titulo" && r.alcance !== "Chile") td.appendChild(el("span", { class: "tag acc", text: r.pais, style: "margin-left:8px" }));
+          tr.appendChild(td);
         });
-        table.appendChild(tr);
+        let dr = null;
+        const toggle = () => { if (dr) { dr.remove(); dr = null; } else { dr = detailRow(r); tr.after(dr); } };
+        tr.addEventListener("click", toggle);
+        tr.addEventListener("keydown", e => { if (e.key === "Enter") toggle(); });
+        fragm.appendChild(tr);
       });
+      table.appendChild(fragm);
     }
 
-    search.addEventListener("input", update);
-    update();
+    dl.addEventListener("click", () => {
+      const j = a => a.join(" · ");
+      const head = ["Año", "Título", "Periodo", "País", "Mandante o editorial", "Lengua de origen", "Lengua meta", "Formato", "Orden",
+        "Alfabeto", "Ámbito", "Género discursivo", "Autor/a", "Colaboradores/as", "Autor/a de textos incorporados",
+        "Responsable de la traducción", "Otros agentes de mediación", "Estatus de atribución", "Reedición", "Referencia"];
+      AZ.downloadCSV("az_rulpazugun_seleccion.csv", [head].concat(current.map(r => [r.anio_raw, r.titulo, r.periodo, r.pais,
+        j(r.mandante), j(r.lo), j(r.lm), j(r.formato), j(r.orden), j(r.alfabeto), j(r.ambito), j(r.generos), j(people(r.autores)),
+        j(people(r.colaboradores)), j(people(r.autores_textos)), j(people(r.traductores)), j(people(r.otros_agentes)),
+        j(r.estatus), r.reedicion, r.referencia])));
+    });
+
+    function applyPending() {
+      const pf = AZ.filters.pending; if (!pf) return;
+      AZ.filters.pending = null;
+      search.value = pf.q || "";
+      Object.keys(selects).forEach(k => { selects[k].value = ""; });
+      Object.keys(pf).forEach(k => { if (selects[k]) selects[k].value = pf[k]; });
+    }
+    let t = null;
+    search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(update, 120); });
+    AZ.onScope(() => { fillSelects(); update(); });
+    fillSelects(); applyPending(); update();
     return wrap;
   };
 

@@ -1,539 +1,649 @@
 /* pages.js — render de cada página del sitio */
 (function (AZ) {
   "use strict";
-  const el = AZ.el, ui = AZ.ui, V = AZ.viz, P = AZ.pages = {};
+  const el = AZ.el, ui = AZ.ui, V = AZ.viz, T = AZ.content, P = AZ.pages = {};
 
-  function page() { return document.createDocumentFragment(); }
-  function sec(cls) { return el("section", { class: "section " + (cls || "") }); }
-  function cont(node) { const c = el("div", { class: "container" }); if (node) c.appendChild(node); return c; }
-
-  // ---------- helper cross-tab (desglose categoría × categoría) ----------
-  function orderedCats(rows, dimId, hideEmpty) {
-    let e = AZ.sortedEntries(AZ.catCount(rows, dimId, hideEmpty));
-    const ord = AZ.ORDER[dimId];
-    if (ord) e.sort((a, b) => (ord.indexOf(a[0]) < 0 ? 99 : ord.indexOf(a[0])) - (ord.indexOf(b[0]) < 0 ? 99 : ord.indexOf(b[0])));
-    return e.map(x => x[0]);
-  }
-  function crossTab(rows, dimA, dimB, hideEmpty) {
-    const A = AZ.DIM[dimA], B = AZ.DIM[dimB];
-    const aCats = orderedCats(rows, dimA, hideEmpty), bCats = orderedCats(rows, dimB, hideEmpty);
-    const counts = {}; aCats.forEach(a => counts[a] = {});
-    rows.forEach(r => A.get(r).forEach(a => B.get(r).forEach(b => {
-      if (!counts[a]) counts[a] = {}; counts[a][b] = (counts[a][b] || 0) + 1;
-    })));
-    const series = bCats.map((b, i) => ({
-      name: b, type: "bar", stack: "t",
-      itemStyle: { color: AZ.colorFor(dimB, b) || AZ.palette[i % AZ.palette.length] },
-      data: aCats.map(a => counts[a][b] || 0).reverse()
-    }));
-    const option = {
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      legend: { bottom: 0, type: "scroll", textStyle: { color: AZ.C.plata } },
-      grid: { left: 6, right: 20, top: 8, bottom: 40, containLabel: true },
-      xAxis: { type: "value", minInterval: 1 },
-      yAxis: { type: "category", data: aCats.slice().reverse(), axisLabel: { color: AZ.C.plata, width: 150, overflow: "truncate" } },
-      series
-    };
-    const table = { columns: [AZ.DIM[dimA].label, ...bCats], rows: aCats.map(a => [a, ...bCats.map(b => counts[a][b] || 0)]) };
-    return { option, table };
-  }
-
-  // ---------- factoría de análisis de categoría (3 modos) ----------
-  function catAnalysis(cfg) {
-    const dimId = cfg.dimId, label = AZ.DIM[dimId].label;
-    const modes = {
-      agregado: {
-        label: "Agregado",
-        render: cfg.aggRender || ((rows, ctx) => cfg.chart === "donut"
-          ? V.donut(AZ.catCount(rows, dimId, ctx && ctx.hideEmpty), dimId, label)
-          : V.categoryBar(AZ.catCount(rows, dimId, ctx && ctx.hideEmpty), dimId, label))
-      },
-      años: {
-        label: "Por años",
-        render: cfg.timeRender || ((rows, ctx) => V.stackedArea(AZ.timeSeriesByCat(rows, dimId, { hideEmpty: ctx && ctx.hideEmpty }), dimId, label, { percent: cfg.percent }))
-      }
-    };
-    if (cfg.breakdown && cfg.breakdown.length) {
-      modes.desglose = { label: "Desglose", render: () => ({}) };
-    }
-    return V.analysis({
-      id: cfg.id, title: cfg.title, sub: cfg.sub, tall: cfg.tall,
-      hideEmpty: cfg.hideEmpty !== false,
-      modes,
-      breakdown: cfg.breakdown ? cfg.breakdown.map(d => ({ id: d, label: AZ.DIM[d].label })) : null,
-      onBreakdown: cfg.breakdown ? (rows, bid, ctx) => crossTab(rows, dimId, bid, ctx && ctx.hideEmpty) : null
-    });
-  }
+  const page = () => document.createDocumentFragment();
+  const sec = cls => el("section", { class: "section " + (cls || "") });
+  const cont = () => el("div", { class: "container" });
+  const ps = (arr, cls) => { const d = el("div", { class: cls || "narrow" }); arr.forEach(t => d.appendChild(el("p", { html: t }))); return d; };
+  const share = AZ.share;
+  const byPer = (rows, per) => rows.filter(r => r.periodo === per);
+  const byDec = (rows, d) => rows.filter(r => r.decada === d);
+  const has = (dim, val) => r => AZ.DIM[dim].get(r).includes(val);
+  const firstYear = (rows, fn) => rows.filter(fn).reduce((m, r) => (r.anio && r.anio < m ? r.anio : m), 9999);
+  const withData = dim => r => !AZ.DIM[dim].get(r).every(AZ.isEmptyCat);
 
   // ============================ INICIO ============================
   P.inicio = function () {
-    const f = page(), m = AZ.store.meta;
-    const hero = ui.hero({
-      sky: true, kicker: "Az Rulpazugun · la forma de la traducción",
-      h: { pre: "Cuatro siglos de traducción", italic: "en", bold: "mapuzungun." },
-      lead: "Un recorrido por las obras bilingües y traducidas desde y hacia el mapuzungun entre 1606 y 1977: qué se tradujo, cómo se escribió y quiénes fueron —o no fueron— reconocidos.",
-      buttons: [
-        { text: "Conoce el proyecto →", href: "#/proyecto" },
-        { text: "Explorar los datos", href: "#/explorar", ghost: true }
-      ]
-    });
-    f.appendChild(hero);
+    const f = page(), rows = AZ.records(), st = AZ.stats();
+    f.appendChild(ui.hero({
+      home: true, kicker: T.titulo,
+      h: { pre: "Mapa de la traducción", italic: "en mapuzugun", bold: "" },
+      lead: "Más de cuatro siglos de textos traducidos desde y hacia el mapuzugun —y de las personas e instituciones que los hicieron posibles—, reunidos en bases de datos abiertas, de 1606 a la actualidad.",
+      buttons: [{ text: "Buscar en la base de datos", href: "#/explorar" }, { text: "Conoce el proyecto", href: "#/proyecto", ghost: true }]
+    }));
 
-    const s1 = sec(); const c1 = cont();
+    const s1 = sec(), c1 = cont();
+    c1.appendChild(AZ.filters.scopeSwitch());
     c1.appendChild(ui.statGrid([
-      { val: (m.n_obras || 103), lbl: "obras / ediciones<br>catalogadas" },
-      { val: (m.anio_min || 1606) + "–" + (m.anio_max || 1977), lbl: "cuatro siglos<br>de traducción" },
-      { val: (m.n_autores_distintos || 30) + " / " + (m.n_traductores_distintos || 32), lbl: "escritores /<br>traductores distintos" },
-      { val: (m.por_estatus && m.por_estatus.Presumible) || 38, lbl: "obras con aporte mapuche<br>solo <em>presumible</em>", href: "#/reconocimiento" }
+      { val: AZ.num(st.n_publicaciones), lbl: "publicaciones<br>registradas" },
+      { val: AZ.num(st.n_registros), lbl: "registros de textos<br>traducidos o bilingües", href: "#/explorar" },
+      { val: st.anio_min + "–" + st.anio_max, lbl: "más de cuatro siglos,<br>en tres periodos" },
+      { val: AZ.num(st.n_traductores), lbl: "traductoras y traductores<br>identificados", href: "#/traductores", acc: true }
     ]));
-    c1.appendChild(ui.divider());
-    const grid = el("div", { class: "grid grid-3" });
-    [
-      ["Las obras", "Géneros, ámbitos y la dirección de la traducción a lo largo del tiempo.", "#/obras"],
-      ["La lengua y la escritura", "Grafemarios, ejemplos de escritura y formatos bilingües.", "#/lengua"],
-      ["Escritores", "Los autores más traducidos y la emergencia de la autoría mapuche.", "#/escritores"],
-      ["Traductores", "Quiénes tradujeron: misioneros, lingüistas y mediadores mapuche.", "#/traductores"],
-      ["Reconocimiento y autoría", "De la invisibilización al reconocimiento del aporte mapuche.", "#/reconocimiento"],
-      ["Explorar los datos", "Filtra los 106 registros y descarga la base completa.", "#/explorar"]
-    ].forEach(([t, d, h]) => {
-      const card = el("a", { class: "card", href: h });
-      card.appendChild(el("div", { class: "eyebrow", text: "Sección" }));
-      card.appendChild(el("h3", { text: t }));
-      card.appendChild(el("p", { class: "muted", text: d }));
-      card.appendChild(el("div", { class: "go", text: "Ver datos →" }));
-      grid.appendChild(card);
+
+    c1.appendChild(V.analysis({
+      id: "inicio_produccion", short: true,
+      title: { pre: "Cuatro siglos,", italic: "tres periodos", bold: "" },
+      sub: "Publicaciones por década. Tras un goteo de casi trescientos años y la etapa etnográfica de comienzos del siglo XX, la producción se multiplica desde la década de 1980.",
+      modes: {
+        pub: { label: "Publicaciones", render: r => V.decadeStack(r, "periodo", { unit: "pub" }) },
+        reg: { label: "Registros", render: r => V.decadeStack(r, "periodo"),
+          note: "Registros por década. Una publicación puede aportar varios registros cuando reúne textos con características distintas." }
+      }
+    }));
+
+    const pg = el("div", { class: "grid grid-3" });
+    AZ.ORDER.periodo.forEach(per => {
+      const sub = byPer(rows, per), info = T.periodos[per];
+      const card = el("a", { class: "card period-card", href: "#/metodologia?s=periodos" });
+      card.style.setProperty("--pc", AZ.COLORS.periodo[per]);
+      card.appendChild(el("h3", { text: "Periodo " + per.toLowerCase() }));
+      card.appendChild(el("div", { class: "years", text: info.anios }));
+      card.appendChild(el("p", { class: "muted", text: info.corto }));
+      card.appendChild(el("div", { class: "n", text: `${new Set(sub.map(r => r.pub)).size} publicaciones · ${sub.length} registros` }));
+      pg.appendChild(card);
     });
-    c1.appendChild(grid);
+    c1.appendChild(pg);
     s1.appendChild(c1); f.appendChild(s1);
 
+    // ---- Hallazgos (calculados sobre los datos visibles) ----
+    const s2 = sec("section--alt"), c2 = cont();
+    c2.appendChild(el("h2", { html: "Lo que muestran <em>los datos</em>" }));
+    c2.appendChild(el("p", { class: "muted narrow", text: "Algunas tendencias que emergen al leer las tres bases de datos en conjunto. Cada tarjeta lleva al análisis completo." }));
+    const hacia = has("direccion", "Hacia el mapuzugun");
+    const d80 = byDec(rows, 1980), d10 = byDec(rows, 2010), d20 = byDec(rows, 2020);
+    const tMap = has("trad_pueblo", "Mapuche"), tFem = has("trad_genero", "Femenino");
+    const mis = byPer(rows, "Misional"), etn = byPer(rows, "Etnográfico"), ins = byPer(rows, "Institucional");
+    const alfIns = ins.filter(withData("alfabeto"));
+    const findings = [
+      { big: `${share(d80, hacia)}%<span class="arrow">→</span>${share(d10, hacia)}%`,
+        t: "La dirección de la traducción se invierte",
+        p: `En la década de 1980 solo el ${share(d80, hacia)} % de los registros se traducía hacia el mapuzugun: se publicaban sobre todo relatos mapuche vertidos al español. En la de 2010 es el ${share(d10, hacia)} %: el mapuzugun pasa de ser lengua documentada a ser lengua de llegada.`, href: "#/obras" },
+      { big: `${share(mis, tMap)}%<span class="arrow">→</span>${share(ins, tMap)}%`,
+        t: "Quien traduce hoy es mapuche",
+        p: `En el periodo misional, ${share(mis, tMap) ? "el " + share(mis, tMap) + " % de los registros tiene" : "ningún registro tiene"} un responsable de traducción mapuche. En el etnográfico lo tiene el ${share(etn, tMap)} %, y en el institucional, el ${share(ins, tMap)} %.`, href: "#/traductores" },
+      { big: `${share(d20, tFem)}%`,
+        t: "Las traductoras llegan tarde, pero llegan",
+        p: `Hasta 1980 ${(n => n === 1 ? "un solo registro consigna" : "solo " + n + " registros consignan")(rows.filter(r => r.anio <= 1980).filter(tFem).length)} a una mujer entre quienes traducen. En la década de 2010 participa una traductora en el ${share(d10, tFem)} % de los registros, y en la de 2020, en el ${share(d20, tFem)} %.`, href: "#/traductores" },
+      { big: `${share(byDec(alfIns, 2010).concat(byDec(alfIns, 2020)), has("alfabeto", "Azümchefe"))}%`,
+        t: "Tres alfabetos en disputa",
+        p: `Hasta 1980 casi todos los autores escriben con un sistema propio. Después conviven el Alfabeto Mapuche Unificado, el Ragileo y, desde los 2000, el Azümchefe, que alcanza al ${share(byDec(alfIns, 2010).concat(byDec(alfIns, 2020)), has("alfabeto", "Azümchefe"))} % de los registros publicados desde 2010.`, href: "#/lengua" },
+      { big: `${share(mis, has("ambito", "Religioso"))}%<span class="arrow">→</span>${share(ins, has("ambito", "Religioso"))}%`,
+        t: "De la doctrina a nuevos ámbitos",
+        p: `El ${share(mis, has("ambito", "Religioso"))} % de los registros misionales es religioso. En el periodo institucional lo religioso baja al ${share(ins, has("ambito", "Religioso"))} % y aparecen la literatura, la educación, los textos editoriales y el ámbito jurídico.`, href: "#/obras" },
+      { big: `${share(mis, has("estatus", "Presumible"))}%`,
+        t: "Una mediación mapuche sin nombre",
+        p: `En el ${share(mis, has("estatus", "Presumible"))} % de los registros misionales la colaboración de hablantes mapuche solo puede presumirse: nadie la dejó escrita. Desde fines del siglo XIX los mediadores empiezan a aparecer con nombre propio.`, href: "#/mediacion" }
+    ];
+    const fg = el("div", { class: "grid grid-3", style: "margin-top:22px" });
+    findings.forEach(x => {
+      const card = el("a", { class: "card finding", href: x.href });
+      card.appendChild(el("div", { class: "big", html: x.big }));
+      card.appendChild(el("h3", { text: x.t }));
+      card.appendChild(el("p", { text: x.p }));
+      card.appendChild(el("div", { class: "go", text: "Ver el análisis →" }));
+      fg.appendChild(card);
+    });
+    c2.appendChild(fg);
+    s2.appendChild(c2); f.appendChild(s2);
+
+    const s3 = sec(), c3 = cont();
+    c3.appendChild(el("h2", { text: "Recorre el mapa" }));
+    const grid = el("div", { class: "grid grid-3", style: "margin-top:18px" });
+    [
+      ["Los textos", "Ámbitos, géneros discursivos, dirección de la traducción y editoriales.", "#/obras"],
+      ["Lenguas y escritura", "Alfabetos del mapuzugun y formatos de presentación de las lenguas.", "#/lengua"],
+      ["Autoras y autores", "Quiénes escriben las obras y los textos que estas incorporan.", "#/autores"],
+      ["Traductoras y traductores", "Quiénes son responsables de las traducciones y cómo ha cambiado su perfil.", "#/traductores"],
+      ["Mediación y reconocimiento", "Otros agentes de mediación traductora y el estatus de su atribución.", "#/mediacion"],
+      ["Cómo leer los datos", "Periodos, abreviaturas, glosario de géneros, criterios y descargas.", "#/metodologia"]
+    ].forEach(([t, d, h]) => {
+      const card = el("a", { class: "card", href: h });
+      card.appendChild(el("h3", { text: t }));
+      card.appendChild(el("p", { class: "muted", text: d }));
+      card.appendChild(el("div", { class: "go", text: "Entrar →" }));
+      grid.appendChild(card);
+    });
+    c3.appendChild(grid);
+    s3.appendChild(c3); f.appendChild(s3);
     return f;
   };
 
   // ============================ PROYECTO ============================
   P.proyecto = function () {
-    const f = page(), m = AZ.store.meta;
-    f.appendChild(ui.hero({
-      kicker: "El proyecto",
-      h: { pre: "El universo de la traducción mapuche contado en", italic: "", bold: "datos." },
-      lead: "Una base de datos que reúne obras bilingües o traducidas que involucran el mapuzungun, desde los primeros catecismos coloniales (1606) hasta la documentación etnográfica del siglo XX (1977)."
-    }));
-
-    const s = sec(); const c = cont();
-    const intro = el("div", { class: "narrow" });
-    intro.appendChild(el("p", { html: "El sitio trata como <strong>una sola base</strong> dos archivos que se recopilaron por separado: el corpus <strong>misional</strong> (1606–1884) y el <strong>etnográfico</strong> (1890–1977). Juntos forman una línea de tiempo continua de casi cuatro siglos." }));
-    c.appendChild(intro);
+    const f = page();
+    f.appendChild(ui.hero({ kicker: "El proyecto", h: { pre: T.titulo + ".", italic: T.subtitulo, bold: "" } }));
+    const s = sec(), c = cont();
+    c.appendChild(ps(T.proyecto));
 
     c.appendChild(ui.divider());
-    c.appendChild(el("h2", { text: "Los tres núcleos" }));
-    const nuc = el("div", { class: "grid grid-3" });
-    [
-      ["Textos · chillka", "Cada obra: título, año, editorial o mandante, lenguas, formato bilingüe, grafemario, ámbito y género discursivo."],
-      ["Escritores · wirintukufe", "Quién escribe o compone: autores, colaboradores y autores de los textos incorporados, con su nacionalidad, pueblo y género."],
-      ["Traductores · rulpazugufe", "Quién traduce o media: responsables de la traducción y otros agentes de mediación, con su estatus de atribución."]
-    ].forEach(([t, d]) => {
+    c.appendChild(el("h2", { text: "¿Qué información reúne el proyecto?" }));
+    c.appendChild(el("p", { class: "narrow", text: T.dimensionesIntro }));
+    const g = el("div", { class: "grid grid-3" });
+    T.dimensiones.forEach(([t, d], i) => {
       const card = el("div", { class: "card" });
+      card.appendChild(el("div", { class: "eyebrow", text: "Dimensión " + (i + 1) }));
       card.appendChild(el("h3", { text: t }));
-      card.appendChild(el("p", { class: "muted", text: d }));
-      nuc.appendChild(card);
+      card.appendChild(el("p", { class: "muted", style: "font-size:.93rem", text: d }));
+      g.appendChild(card);
     });
-    c.appendChild(nuc);
+    c.appendChild(g);
+    c.appendChild(ui.callout(T.dimensionesCierre, true));
 
     c.appendChild(ui.divider());
-    c.appendChild(el("h2", { text: "Cómo leer estos datos" }));
-    const met = el("div", { class: "narrow" });
-    met.innerHTML = `
-      <p>Unos apuntes de método para interpretar los gráficos:</p>
-      <ul class="muted">
-        <li><strong>Registro vs. obra.</strong> Hay ${m.n_registros || 106} <em>registros</em> textuales y ~${m.n_obras || 103} <em>obras</em>: una misma publicación puede aportar varias filas cuando cambia algún metadato.</li>
-        <li><strong>Estatus de atribución.</strong> «Declarada», «Documentada», «Inferida» y «Presumible» indican <em>cuánta evidencia</em> hay del aporte de las personas mapuche a la traducción. «Presumible» = se supone, pero no está acreditado.</li>
-        <li><strong>Limpieza automática.</strong> Los archivos originales no se modifican: la normalización (unificación de nombres, marcas «x» = sin dato, valores múltiples) se aplica de forma externa y reproducible.</li>
-        <li><strong>Identidad territorial.</strong> Se excluye del análisis por su muy baja cobertura en la fuente.</li>
-      </ul>`;
-    c.appendChild(met);
+    c.appendChild(el("h2", { text: "¿Para qué sirve este mapa?" }));
+    c.appendChild(ps(T.paraQue));
+    const row = el("div", { class: "btn-row", style: "margin-top:8px" });
+    row.appendChild(el("a", { class: "btn", href: "#/explorar", text: "Buscar en la base de datos" }));
+    row.appendChild(el("a", { class: "btn btn--ghost", href: "#/metodologia", text: "Cómo leer los datos" }));
+    c.appendChild(row);
 
-    c.appendChild(ui.divider());
-    c.appendChild(el("h2", { text: "Las dos mitades del corpus" }));
-    c.appendChild(V.analysis({
-      id: "proj_corpus",
-      title: "Registros por década y corpus",
-      sub: "El corpus misional y el etnográfico se relevan en el tiempo y forman una sola serie continua.",
-      modes: {
-        años: { label: "Por años", render: rows => V.stackedBar(AZ.timeSeriesByCat(rows, "fuente"), "fuente", "Corpus") },
-        agregado: { label: "Total", render: rows => V.categoryBar(AZ.catCount(rows, "fuente"), "fuente", "Corpus") }
-      }, defaultMode: "años"
-    }));
-
-    const dl = el("div", { class: "card" });
-    dl.appendChild(el("h3", { text: "Datos abiertos" }));
-    dl.appendChild(el("p", { class: "muted", text: "La base de datos original se puede descargar íntegra, junto con una versión procesada." }));
-    const row = el("div", { class: "btn-row" });
-    row.appendChild(el("a", { class: "btn", href: "data/original/Etno_BDD%20Az%20rulpazugun.xlsx", download: "", text: "BDD Etno (.xlsx)" }));
-    row.appendChild(el("a", { class: "btn", href: "data/original/Mision_BDD%20Az%20rulpazugun.xlsx", download: "", text: "BDD Misión (.xlsx)" }));
-    row.appendChild(el("a", { class: "btn btn--ghost", href: "data/az_rulpazugun.combined.csv", download: "", text: "Datos procesados (.csv)" }));
-    dl.appendChild(row);
-    c.appendChild(ui.divider()); c.appendChild(dl);
-
-    // --- Equipo (en la misma página, debajo de lo demás) ---
     c.appendChild(ui.divider());
     c.appendChild(el("h2", { text: "Equipo", id: "equipo" }));
-    c.appendChild(ui.callout("<strong>Sección pendiente de contenido.</strong> El equipo debe aportar: nombres, fotos, roles y filiaciones de cada integrante, logos de instituciones colaboradoras y un texto de contacto."));
-    const people = el("div", { class: "people" });
-    ["Dirección / Investigación", "Recopilación de la base de datos", "Asesoría lingüística (mapuzungun)", "Diseño y desarrollo web"].forEach(role =>
-      people.appendChild(ui.personCard({ canon: "Nombre Apellido", role: role })));
-    c.appendChild(people);
-    const con = el("div", { class: "card", style: "margin-top:22px" });
-    con.appendChild(el("h3", { text: "Contacto" }));
-    con.appendChild(el("p", { class: "muted", html: 'Para consultas, correcciones o aportes de datos: <a href="mailto:contacto@example.org">contacto@example.org</a> (a definir por el equipo).' }));
-    c.appendChild(con);
+    const team = el("div", { class: "team", style: "margin-top:18px" });
+    T.equipo.forEach(m => team.appendChild(ui.memberCard(m)));
+    c.appendChild(team);
 
+    c.appendChild(ui.divider());
+    c.appendChild(el("h2", { text: "Agradecimientos", id: "agradecimientos" }));
+    c.appendChild(el("p", { html: '<span class="pending">Texto de agradecimientos pendiente</span>' }));
     s.appendChild(c); f.appendChild(s);
     return f;
   };
 
-  // ============================ OBRAS ============================
+  // ============================ LOS TEXTOS ============================
   P.obras = function () {
     const f = page();
-    f.appendChild(ui.hero({
-      kicker: "Las obras",
-      h: { pre: "Qué se tradujo,", italic: "y cómo", bold: "cambió." },
-      lead: "Del catecismo colonial a la etnografía del siglo XX: los ámbitos, los géneros discursivos y la dirección de la traducción."
-    }));
-    const s = sec(); const c = cont();
+    f.appendChild(ui.hero({ kicker: "Análisis · Los textos", h: { pre: "Qué se ha traducido,", italic: "y hacia dónde", bold: "" },
+      lead: "Ámbitos temáticos, géneros discursivos, dirección de la traducción y entidades editoras a lo largo de los tres periodos." }));
+    const s = sec(), c = cont();
     c.appendChild(AZ.filters.renderBar());
 
-    c.appendChild(catAnalysis({
-      id: "O1_ambito", dimId: "ambito", chart: "bar",
-      title: { pre: "Los ámbitos más", italic: "", bold: "traducidos." },
-      sub: "Predomina el ámbito religioso; lo literario y etnográfico crecen en el siglo XX.",
-      breakdown: ["direccion", "fuente", "autor_pueblo"]
+    c.appendChild(V.catAnalysis({
+      id: "textos_direccion", dimId: "direccion", defaultMode: "decada",
+      title: { pre: "La dirección de la traducción", italic: "cambia dos veces", bold: "" },
+      sub: "Cada barra reparte los registros de una década según la dirección de la traducción. Los misioneros traducen hacia el mapuzugun; la etapa etnográfica y la década de 1980 recogen textos mapuche y los vierten al español; desde los 2000 vuelve a predominar la traducción hacia el mapuzugun.",
+      notePeriodo: "Composición de cada periodo según la dirección de la traducción. El promedio del periodo institucional esconde su giro interno: véase la vista por década.",
+      breakdown: ["ambito", "trad_pueblo", "formato"]
+    }));
+
+    c.appendChild(V.catAnalysis({
+      id: "textos_ambito", dimId: "ambito", maxCats: 7,
+      title: { pre: "De la doctrina a", italic: "nuevos ámbitos de uso", bold: "" },
+      sub: "Composición de cada periodo por ámbito. Lo religioso domina el periodo misional; lo tradicional mapuche, el etnográfico; en el institucional se suman la literatura, los textos editoriales, la educación y el derecho.",
+      noteDecada: "Composición de cada década por ámbito (solo décadas con registros; n indica cuántos).",
+      breakdown: ["direccion", "autor_pueblo", "alfabeto"]
     }));
 
     c.appendChild(V.analysis({
-      id: "O2_genero",
-      title: { pre: "Los géneros", italic: "discursivos", bold: "" },
-      sub: "Oraciones y catecismos frente al ül, el epew y el nütram de la tradición oral mapuche.",
+      id: "textos_generos",
+      title: { pre: "Los géneros discursivos", italic: "de cada periodo", bold: "" },
+      sub: "Los diez géneros más frecuentes en cada periodo (en cursiva, los géneros tradicionales mapuche). Haz clic en un género para ver sus registros.",
+      modes: {
+        periodo: { label: "Por periodo", render: rows => V.rankColumns(rows, "genero_disc", { topN: 10 }) },
+        total: { label: "Total", render: rows => V.categoryBar(rows, "genero_disc", { hideEmpty: true, topN: 20 }),
+          note: "Los veinte géneros discursivos con más registros. Un registro puede reunir varios géneros." }
+      }, tall: true
+    }));
+    c.appendChild(el("p", { class: "muted", html: 'Las definiciones de cada género están en el <a href="#/metodologia?s=generos">glosario de géneros discursivos</a>.' }));
+
+    c.appendChild(V.analysis({
+      id: "textos_mandantes",
+      title: "Quién publica: mandantes y editoriales",
+      sub: "Las quince entidades con más registros. Imprentas misionales y universitarias en los primeros periodos; editoriales independientes, universidades y servicios públicos en el institucional.",
       tall: true,
       modes: {
-        agregado: { label: "Agregado", render: rows => V.genreTreemap(rows) },
-        años: { label: "Por años", render: rows => V.stackedArea(AZ.timeSeriesByCat(rows, "genero_macro"), "genero_macro", "Tipo de texto") },
-        desglose: { label: "Desglose", render: rows => crossTab(rows, "genero_macro", "direccion") }
+        total: { label: "Total", render: rows => V.categoryBar(rows, "mandante", { hideEmpty: true, topN: 15 }) },
+        cruce: { label: "Por periodo", render: rows => V.crossTab(rows, "mandante", "periodo", { hideEmpty: true, maxA: 16 }) }
       }
     }));
 
     c.appendChild(V.analysis({
-      id: "O3_direccion",
-      title: { pre: "La", italic: "dirección", bold: "de la traducción." },
-      sub: "En el período misional se traduce hacia el mapuzungun (evangelizar); en el etnográfico, desde el mapuzungun (documentar).",
-      hideEmpty: true,
-      modes: {
-        agregado: { label: "Agregado", render: (rows, ctx) => V.categoryBar(AZ.catCount(rows, "direccion", ctx && ctx.hideEmpty), "direccion", "Dirección") },
-        años: { label: "Por años", render: rows => V.divergingDirection(rows) },
-        desglose: { label: "Desglose", render: (rows, ctx) => crossTab(rows, "direccion", "ambito", ctx && ctx.hideEmpty) }
-      }, defaultMode: "años"
+      id: "textos_lenguas", short: true,
+      title: "Más allá del español: otras lenguas",
+      sub: "Registros en que interviene una lengua distinta del mapuzugun y del español, como lengua de origen o como lengua meta.",
+      modes: { total: { label: "Total", render: rows => otherLangs(rows) } }
     }));
-
-    c.appendChild(V.analysis({
-      id: "O4_produccion",
-      title: "La producción a lo largo del tiempo",
-      sub: "Un goteo colonial y un estallido etnográfico: el máximo está en la década de 1910.",
-      modes: {
-        años: { label: "Por décadas", render: rows => V.decadeBar(AZ.countByDecade(rows), "Registros") },
-        agregado: { label: "Por corpus", render: rows => V.categoryBar(AZ.catCount(rows, "fuente"), "fuente", "Corpus") }
-      }, defaultMode: "años"
-    }));
-
-    c.appendChild(ui.divider());
-    c.appendChild(ui.sectionIntro("", "Obras emblemáticas", "Portadas y ediciones representativas del corpus (imágenes pendientes de recopilación con licencia)."));
-    c.appendChild(ui.gallery([
-      { title: "Arte y gramática — L. de Valdivia (1606)", caption: "Primera gramática con doctrina en mapuzungun.", placeholder: "Portada 1606" },
-      { title: "Lecturas araucanas — F. de Augusta (1910)", caption: "Textos orales mapuche en doble columna.", placeholder: "Portada 1910" },
-      { title: "Comentarios del pueblo araucano — M. Manquilef (1911)", caption: "Autoría y traducción mapuche.", placeholder: "Portada 1911" }
-    ]));
-    c.appendChild(el("p", { class: "muted", html: 'Explora todas las obras en el <a href="#/explorar">Explorador de datos →</a>' }));
     s.appendChild(c); f.appendChild(s);
     return f;
   };
 
-  // ============================ LENGUA Y ESCRITURA ============================
-  P.lengua = function () {
-    const f = page();
-    f.appendChild(ui.hero({
-      kicker: "La lengua y la escritura",
-      h: { pre: "Con qué alfabeto y en qué", italic: "formato", bold: "se escribió." },
-      lead: "Grafemarios y formatos bilingües del corpus, con ejemplos de escritura para el público general."
-    }));
-    const s = sec(); const c = cont();
-    c.appendChild(AZ.filters.renderBar({ hideAmbito: true }));
-
-    c.appendChild(catAnalysis({
-      id: "L1_grafemario", dimId: "grafemario", chart: "donut",
-      title: { pre: "¿Con qué", italic: "alfabeto", bold: "se escribió?" },
-      sub: "Casi todo el corpus usa un grafemario «propio» (la ortografía de cada autor)."
-    }));
-    c.appendChild(ui.callout("<strong>Un matiz importante:</strong> los grafemarios <em>estandarizados</em> (Alfabeto Mapuche Unificado, Ragileo, Azümchefe) son <strong>posteriores</strong> a casi todas estas obras. Aquí cada autor usó su propia ortografía; por eso domina «Propio»."));
-
-    c.appendChild(ui.divider());
-    c.appendChild(el("h2", { text: "Conoce los grafemarios" }));
-    c.appendChild(el("p", { class: "muted narrow", html: "Una misma palabra puede escribirse de formas muy distintas según el sistema. <strong>Ejemplos ilustrativos, pendientes de validación por el equipo lingüístico.</strong>" }));
-    c.appendChild(grafComparator());
-
-    c.appendChild(ui.divider());
-    c.appendChild(catAnalysis({
-      id: "L3_formato", dimId: "formato", chart: "bar",
-      title: { pre: "Cómo conviven las", italic: "dos lenguas", bold: "en la página." },
-      sub: "La doble columna y las páginas enfrentadas son los formatos dominantes.",
-      breakdown: ["direccion", "fuente"]
-    }));
-
-    c.appendChild(ui.divider());
-    c.appendChild(ui.sectionIntro("", "Galería de formatos", "Fotografías reales de cada formato bilingüe (pendientes de recopilación)."));
-    c.appendChild(ui.gallery([
-      { title: "Doble columna (D_COL)", caption: "Mapuzungun y español en dos columnas paralelas.", placeholder: "Foto de doble columna" },
-      { title: "Páginas enfrentadas (Pg_ENF)", caption: "Cada lengua en una página opuesta.", placeholder: "Foto de páginas enfrentadas" },
-      { title: "Interlineal (INTER)", caption: "Traducción entre líneas del texto original.", placeholder: "Foto interlineal" },
-      { title: "Glosa al margen (GL_MG)", caption: "Anotaciones traductoras en el margen.", placeholder: "Foto glosa al margen" }
-    ]));
-    s.appendChild(c); f.appendChild(s);
-    return f;
-  };
-
-  function grafComparator() {
-    const t = el("table", { class: "graf-table" });
-    t.innerHTML = `<tr><th>Sistema</th><th>Origen</th><th>Rasgo distintivo</th><th>Ejemplo (ilustrativo)</th></tr>`;
-    const rows = [
-      ["Ortografías «propias»", "Siglos XVII–XX (cada autor)", "Basadas en la ortografía española/latina de la época; muy variables.", "cudun, ñuke, mapu"],
-      ["Alfabeto Mapuche Unificado", "1986 (Soc. Chilena de Lingüística)", "Usa dígrafos (tr, ng, ll) y la sexta vocal ü.", "mapudungun"],
-      ["Ragileo", "1982 (Anselmo Raguileo)", "Un sonido, una letra: c=ch, z=zdental, q=ng, x=tr, v=ü.", "mapuzugun"],
-      ["Azümchefe", "2003 (grafemario oficial CONADI)", "Compromiso: tx=tr, dígrafos y la sexta vocal ü.", "mapuzugun"]
-    ];
+  function otherLangs(rows) {
+    const skip = new Set(["Mapuzugun", "Español", "Indeterminada"]);
+    const m = {};
     rows.forEach(r => {
-      const tr = el("tr");
-      tr.appendChild(el("td", { html: "<strong>" + r[0] + "</strong>" }));
-      tr.appendChild(el("td", { class: "muted", text: r[1] }));
-      tr.appendChild(el("td", { class: "muted", text: r[2] }));
-      tr.appendChild(el("td", { class: "ej", text: r[3] }));
-      t.appendChild(tr);
+      new Set(r.lo.filter(l => !skip.has(l))).forEach(l => { (m[l] = m[l] || { o: 0, d: 0 }).o++; });
+      new Set(r.lm.filter(l => !skip.has(l))).forEach(l => { (m[l] = m[l] || { o: 0, d: 0 }).d++; });
     });
-    return t;
+    const langs = Object.keys(m).sort((a, b) => (m[b].o + m[b].d) - (m[a].o + m[a].d));
+    const rev = langs.slice().reverse();
+    const gap = { borderColor: "#fff", borderWidth: 1 };
+    return {
+      option: {
+        tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+        legend: { bottom: 0 },
+        grid: { left: 6, right: 20, top: 8, bottom: 40, containLabel: true },
+        xAxis: { type: "value", minInterval: 1 },
+        yAxis: { type: "category", data: rev },
+        series: [
+          { name: "Como lengua de origen", type: "bar", stack: "t", barMaxWidth: 22, itemStyle: Object.assign({ color: AZ.C.azul }, gap), data: rev.map(l => m[l].o) },
+          { name: "Como lengua meta", type: "bar", stack: "t", barMaxWidth: 22, itemStyle: Object.assign({ color: AZ.C.fucsia }, gap), data: rev.map(l => m[l].d) }
+        ]
+      },
+      table: { columns: ["Lengua", "Como lengua de origen", "Como lengua meta"], rows: langs.map(l => [l, m[l].o, m[l].d]) }
+    };
   }
 
-  // ============================ ESCRITORES ============================
-  P.escritores = function () {
+  // ============================ LENGUAS Y ESCRITURA ============================
+  P.lengua = function () {
     const f = page();
-    f.appendChild(ui.hero({
-      kicker: "Escritores · wirintukufe",
-      h: { pre: "Los autores más", italic: "traducidos", bold: "—y su emergencia." },
-      lead: "Misioneros extranjeros, lingüistas y, cada vez más, autores mapuche."
-    }));
-    const s = sec(); const c = cont();
-    const m = AZ.store.meta;
-    c.appendChild(ui.statGrid([
-      { val: m.n_autores_distintos || 30, lbl: "escritores<br>distintos" },
-      { val: "1", lbl: "única autora<br><em>mujer</em>" },
-      { val: (m.por_fuente && (m.por_fuente["Etno"] || 0)) || 69, lbl: "registros del<br>período etnográfico" }
-    ]));
+    f.appendChild(ui.hero({ kicker: "Análisis · Lenguas y escritura", h: { pre: "Cómo se escribe y", italic: "cómo se presenta", bold: "el mapuzugun" },
+      lead: "Los sistemas de escritura empleados para el mapuzugun y las formas en que las lenguas conviven en la página." }));
+    const s = sec(), c = cont();
     c.appendChild(AZ.filters.renderBar());
 
-    c.appendChild(peopleAnalysis({
-      id: "E1_autores", role: "autores",
-      title: { pre: "Los autores más", italic: "", bold: "traducidos." },
-      sub: "Ranking por número de registros textuales."
+    c.appendChild(V.catAnalysis({
+      id: "lengua_alfabeto", dimId: "alfabeto", defaultMode: "decada", maxCats: 8,
+      title: { pre: "Del sistema propio a", italic: "los alfabetos normalizados", bold: "" },
+      sub: "Composición de cada década según el alfabeto usado para el mapuzugun. Hasta 1980 casi todos los autores emplean un sistema propio; luego predomina el Alfabeto Mapuche Unificado y, desde los 2000, crece el Azümchefe.",
+      breakdown: ["ambito", "trad_pueblo", "direccion"]
     }));
-
-    c.appendChild(catAnalysis({
-      id: "E2_nacion", dimId: "autor_pueblo", chart: "bar",
-      title: "¿De qué pueblo eran los autores?",
-      sub: "La autoría mapuche emerge sobre todo en el siglo XX.",
-      breakdown: ["fuente"]
-    }));
-
-    c.appendChild(V.analysis({
-      id: "E3_emergencia",
-      title: "Cuántos autores distintos ha habido en el tiempo",
-      sub: "Antes, un puñado de nombres; con el tiempo, muchos más —incluidos autores mapuche.",
-      modes: {
-        años: { label: "Emergencia", render: rows => V.cumulative(AZ.cumulativeDistinct(rows, "autores"), "Autores") }
-      }
-    }));
-
-    c.appendChild(catAnalysis({
-      id: "E4_genero", dimId: "autor_genero", chart: "bar",
-      title: "La brecha de género",
-      sub: "El corpus es abrumadoramente masculino: una sola autora mujer en cuatro siglos."
-    }));
+    const al = el("div", { class: "narrow" });
+    al.appendChild(el("h3", { text: "Los sistemas de escritura registrados" }));
+    c.appendChild(al);
+    c.appendChild(ui.refTable(["Sistema", "Descripción"], T.alfabetos, ["term"]));
 
     c.appendChild(ui.divider());
-    c.appendChild(ui.sectionIntro("", "Figuras relevantes", "Retratos y biografías (imágenes con licencia, pendientes)."));
-    c.appendChild(peopleCards("autores"));
+    c.appendChild(V.catAnalysis({
+      id: "lengua_formato", dimId: "formato", maxCats: 7,
+      title: { pre: "Cómo conviven", italic: "las lenguas", bold: "en la página" },
+      sub: "Composición de cada periodo según el formato de presentación. Las columnas caracterizan la etapa etnográfica; las páginas enfrentadas y los textos consecutivos, la institucional.",
+      breakdown: ["ambito", "direccion"]
+    }));
+    c.appendChild(el("p", { class: "muted", html: 'Cada formato se describe en <a href="#/metodologia?s=formatos">Cómo leer los datos → Formato de presentación de las lenguas</a>.' }));
+
+    c.appendChild(V.catAnalysis({
+      id: "lengua_orden", dimId: "primera_lengua",
+      title: { pre: "¿Qué lengua va", italic: "primero", bold: "?" },
+      sub: "Lengua que aparece en primer lugar cuando el texto se presenta en más de una. El mapuzugun encabeza la mayoría de los registros.",
+      breakdown: ["direccion", "ambito"]
+    }));
     s.appendChild(c); f.appendChild(s);
     return f;
   };
 
-  // ============================ TRADUCTORES ============================
+  // ============================ AUTORAS Y AUTORES ============================
+  function peopleStats(rows, roles) {
+    const m = AZ.distinctPeople(rows, roles), arr = Array.from(m.values());
+    return { n: arr.length, map: arr.filter(p => p.pueblo === "Sí").length, fem: arr.filter(p => p.genero === "Femenino").length };
+  }
+
+  P.autores = function () {
+    const f = page(), rows = AZ.records();
+    f.appendChild(ui.hero({ kicker: "Análisis · Autoras y autores", h: { pre: "Quiénes", italic: "escriben", bold: "" },
+      lead: "Autoras y autores de las obras, y autoras y autores de los textos que estas incorporan: relatos, cantos y poemas recogidos en compilaciones." }));
+    const s = sec(), c = cont();
+    const a = peopleStats(rows, "autores"), t = peopleStats(rows, "autores_textos");
+    c.appendChild(ui.statGrid([
+      { val: AZ.num(a.n), lbl: "autoras y autores<br>de obras" },
+      { val: AZ.num(t.n), lbl: "autoras y autores de<br>textos incorporados" },
+      { val: AZ.num(AZ.distinctPeople(rows, ["autores", "autores_textos"]).size), lbl: "personas distintas<br>en total" },
+      { val: AZ.num(Array.from(AZ.distinctPeople(rows, ["autores", "autores_textos"]).values()).filter(p => p.pueblo === "Sí").length), lbl: "de ellas, identificadas<br>como mapuche", acc: true }
+    ]));
+    c.appendChild(AZ.filters.renderBar());
+
+    c.appendChild(V.catAnalysis({
+      id: "autores_pueblo", dimId: "autor_pueblo",
+      title: { pre: "La autoría mapuche", italic: "emerge", bold: "" },
+      sub: `Composición de cada periodo según quién firma la obra. En el periodo misional, el ${share(byPer(rows, "Misional"), has("autor_pueblo", "Mapuche"))} % de los registros tiene autoría mapuche; en el etnográfico, el ${share(byPer(rows, "Etnográfico"), has("autor_pueblo", "Mapuche"))} %; en el institucional, el ${share(byPer(rows, "Institucional"), has("autor_pueblo", "Mapuche"))} %.`,
+      breakdown: ["ambito", "direccion"]
+    }));
+
+    c.appendChild(V.catAnalysis({
+      id: "autores_genero", dimId: "autor_genero", defaultMode: "decada",
+      title: { pre: "Autoras:", italic: "una presencia reciente", bold: "" },
+      sub: `Composición de cada década según el género de quienes firman la obra. La primera obra firmada por una mujer data de ${firstYear(rows, has("autor_genero", "Femenino"))}; en la década de 2010 hay una autora en el ${share(byDec(rows, 2010), has("autor_genero", "Femenino"))} % de los registros.`
+    }));
+
+    c.appendChild(V.analysis({
+      id: "autores_ranking", tall: true,
+      title: "Autoras y autores con más registros",
+      sub: "Personas e instituciones que firman más registros. Haz clic en una barra para ver sus textos en el buscador.",
+      modes: {
+        obra: { label: "Autoría de la obra", render: rows => V.peopleRanking(AZ.rankPeople(rows, "autores", { topN: 18 })) },
+        textos: { label: "Textos incorporados", render: rows => V.peopleRanking(AZ.rankPeople(rows, "autores_textos", { topN: 18 })),
+          note: "Autoras y autores de los textos incorporados en compilaciones y otras publicaciones: narradores, cantores y poetas cuyos textos fueron recogidos por otros." }
+      }
+    }));
+
+    c.appendChild(V.analysis({
+      id: "autores_nuevos",
+      title: "Cuándo aparecen nuevas voces",
+      sub: "Personas que figuran por primera vez como autoras de una obra o de un texto incorporado, por década.",
+      modes: {
+        todos: { label: "Todas", render: rows => V.newcomers(AZ.cumulativeDistinct(rows, ["autores", "autores_textos"]), "autoras y autores") },
+        mapuche: { label: "Mapuche", render: rows => V.newcomers(AZ.cumulativeDistinct(rows, ["autores", "autores_textos"], p => p.pueblo === "Sí"), "autoras y autores mapuche") },
+        mujeres: { label: "Mujeres", render: rows => V.newcomers(AZ.cumulativeDistinct(rows, ["autores", "autores_textos"], p => p.genero === "Femenino"), "autoras"),
+          note: "Autoras que figuran por primera vez, por década. El género solo se conoce para una parte de las personas registradas." }
+      }
+    }));
+    s.appendChild(c); f.appendChild(s);
+    return f;
+  };
+
+  // ============================ TRADUCTORAS Y TRADUCTORES ============================
   P.traductores = function () {
-    const f = page();
-    f.appendChild(ui.hero({
-      kicker: "Traductores · rulpazugufe",
-      h: { pre: "Quiénes", italic: "tradujeron", bold: "la lengua." },
-      lead: "Misioneros, lingüistas y mediadores mapuche que hicieron pasar los textos de una lengua a otra."
-    }));
-    const s = sec(); const c = cont();
-    const m = AZ.store.meta;
+    const f = page(), rows = AZ.records();
+    f.appendChild(ui.hero({ kicker: "Análisis · Traductoras y traductores", h: { pre: "Quiénes", italic: "traducen", bold: "" },
+      lead: "Las personas e instituciones responsables de las traducciones: de los misioneros que se traducían a sí mismos a una mayoría de traductoras y traductores mapuche." }));
+    const s = sec(), c = cont();
+    const t = peopleStats(rows, "traductores");
+    const ins = byPer(rows, "Institucional");
     c.appendChild(ui.statGrid([
-      { val: m.n_traductores_distintos || 32, lbl: "traductores<br>distintos" },
-      { val: "≈23", lbl: "traducciones con<br>traductor <em>mapuche</em>" }
+      { val: AZ.num(t.n), lbl: "traductoras y traductores<br>identificados" },
+      { val: AZ.num(t.map), lbl: "de ellos,<br>mapuche", acc: true },
+      { val: AZ.num(t.fem), lbl: "traductoras<br>(mujeres)" },
+      { val: share(ins, has("trad_pueblo", "No especificado")) + "%", lbl: "de los registros institucionales<br>no especifica quién tradujo" }
     ]));
     c.appendChild(AZ.filters.renderBar());
 
-    c.appendChild(peopleAnalysis({
-      id: "T1_trad", role: "traductores",
-      title: { pre: "Los traductores que", italic: "más", bold: "traducen." },
-      sub: "Ranking por número de registros textuales."
+    c.appendChild(V.catAnalysis({
+      id: "trad_pueblo", dimId: "trad_pueblo",
+      title: { pre: "De misioneros a", italic: "traductores mapuche", bold: "" },
+      sub: `Composición de cada periodo según quién es responsable de la traducción. Hay al menos una traductora o un traductor mapuche en el ${share(byPer(rows, "Misional"), has("trad_pueblo", "Mapuche"))} % de los registros misionales, el ${share(byPer(rows, "Etnográfico"), has("trad_pueblo", "Mapuche"))} % de los etnográficos y el ${share(ins, has("trad_pueblo", "Mapuche"))} % de los institucionales.`,
+      breakdown: ["direccion", "ambito"]
     }));
 
-    c.appendChild(catAnalysis({
-      id: "T2_pueblo", dimId: "trad_pueblo", chart: "bar",
-      title: "¿Quién traducía: misioneros, lingüistas o mapuche?",
-      sub: "La emergencia de traductores mapuche se concentra en el siglo XX.",
-      breakdown: ["fuente"]
+    c.appendChild(V.catAnalysis({
+      id: "trad_genero", dimId: "trad_genero", defaultMode: "decada",
+      title: { pre: "Las traductoras", italic: "ganan terreno", bold: "" },
+      sub: `Composición de cada década según el género de quienes traducen. Hasta 1980 las traductoras son una excepción (${(n => n === 1 ? "un registro" : n + " registros")(rows.filter(r => r.anio <= 1980).filter(has("trad_genero", "Femenino")).length)}); en la década de 2020 hay al menos una en el ${share(byDec(rows, 2020), has("trad_genero", "Femenino"))} % de los registros.`
     }));
 
-    c.appendChild(ui.divider());
-    c.appendChild(ui.sectionIntro("", "Traductores relevantes", "Retratos y biografías (imágenes con licencia, pendientes)."));
-    c.appendChild(peopleCards("traductores"));
-    s.appendChild(c); f.appendChild(s);
-    return f;
-  };
-
-  // ============================ RECONOCIMIENTO ============================
-  P.reconocimiento = function () {
-    const f = page();
-    f.appendChild(ui.hero({
-      kicker: "Reconocimiento y autoría",
-      h: { pre: "De la", italic: "invisibilización", bold: "al reconocimiento." },
-      lead: "Durante siglos, el trabajo lingüístico mapuche se presume pero no se acredita. El registro documenta ese silencio y su lenta reversión."
+    c.appendChild(V.catAnalysis({
+      id: "trad_auto", dimId: "autotrad", hideEmpty: false,
+      title: { pre: "Traducirse a sí mismo o", italic: "ser traducido", bold: "" },
+      sub: "«Autotraducción»: al menos una de las personas que traduce es también autora de la obra o del texto. Era la norma entre los misioneros y en las publicaciones de la década de 1980; después la traducción se vuelve un oficio diferenciado.",
+      breakdown: ["ambito", "direccion"]
     }));
-    const s = sec(); const c = cont();
-    const m = AZ.store.meta, est = m.por_estatus || {};
-    c.appendChild(ui.statGrid([
-      { val: est.Presumible || 38, lbl: "obras con aporte mapuche<br>solo <em>presumible</em>" },
-      { val: est.Declarada || 13, lbl: "participaciones<br><em>declaradas</em>" },
-      { val: est.Documentada || 5, lbl: "documentadas en<br>fuente externa" }
-    ]));
-    c.appendChild(AZ.filters.renderBar());
 
     c.appendChild(V.analysis({
-      id: "R1_estatus",
-      title: { pre: "El", italic: "estatus de la atribución", bold: "en el tiempo." },
-      sub: "El rojo es todo lo que sabemos que ocurrió, pero nadie escribió: el aporte mapuche presumido, no acreditado.",
-      tall: true, hideEmpty: true,
+      id: "trad_ranking", tall: true,
+      title: "Quiénes más traducen",
+      sub: "Responsables de traducción con más registros. Haz clic en una barra para ver sus traducciones en el buscador.",
       modes: {
-        agregado: { label: "Agregado", render: (rows, ctx) => V.categoryBar(AZ.catCount(rows, "estatus_atribucion", ctx && ctx.hideEmpty), "estatus_atribucion", "Estatus") },
-        años: { label: "Por años", render: (rows, ctx) => V.stackedArea(AZ.timeSeriesByCat(rows, "estatus_atribucion", { hideEmpty: ctx && ctx.hideEmpty }), "estatus_atribucion", "Estatus") },
-        desglose: { label: "Desglose", render: (rows, ctx) => crossTab(rows, "estatus_atribucion", "fuente", ctx && ctx.hideEmpty) }
-      }, defaultMode: "años"
+        todos: { label: "Todos", render: rows => V.peopleRanking(AZ.rankPeople(rows, "traductores", { topN: 20 })) },
+        mujeres: { label: "Traductoras", render: rows => V.peopleRanking(AZ.rankPeople(rows, "traductores", { onlyPersons: true }).filter(p => p.genero === "Femenino").slice(0, 20)),
+          note: "Traductoras con más registros (solo personas cuyo género consta en las bases de datos)." }
+      }
     }));
 
-    c.appendChild(ui.callout("En el período colonial-misional casi toda participación mapuche es <strong>presumible</strong>. En el siglo XX crecen las participaciones <em>declaradas</em> y <em>documentadas</em>, y aparecen mediadores mapuche con nombre propio.", true));
-
-    c.appendChild(ui.divider());
-    c.appendChild(el("h2", { text: "Los mediadores invisibles" }));
-    c.appendChild(el("p", { class: "muted narrow", text: "El corpus nombra a algunas personas mapuche que participaron en la traducción. Rescatarlas es parte de reparar el silencio. Cada nombre enlaza a sus obras." }));
-    c.appendChild(nameWall());
-
-    c.appendChild(ui.divider());
     c.appendChild(V.analysis({
-      id: "R3_mapuche",
-      title: "Autoría mapuche reconocida a lo largo del tiempo",
-      sub: "Registros con al menos un autor o traductor de pueblo mapuche, por década.",
+      id: "trad_nuevos",
+      title: "Cuándo aparecen nuevas traductoras y traductores",
+      sub: "Personas que figuran por primera vez como responsables de una traducción, por década.",
       modes: {
-        años: {
-          label: "Por décadas", render: rows => {
-            const mapuRows = rows.filter(r => r.autores.concat(r.traductores).some(p => p.pueblo === "Sí"));
-            return V.decadeBar(AZ.countByDecade(mapuRows), "Registros con autoría mapuche", { unitLabel: "registros" });
-          }
-        }
+        todos: { label: "Todos", render: rows => V.newcomers(AZ.cumulativeDistinct(rows, "traductores"), "traductoras y traductores") },
+        mapuche: { label: "Mapuche", render: rows => V.newcomers(AZ.cumulativeDistinct(rows, "traductores", p => p.pueblo === "Sí"), "traductoras y traductores mapuche") },
+        mujeres: { label: "Mujeres", render: rows => V.newcomers(AZ.cumulativeDistinct(rows, "traductores", p => p.genero === "Femenino"), "traductoras") }
       }
     }));
     s.appendChild(c); f.appendChild(s);
     return f;
   };
 
-  function nameWall() {
+  // ============================ MEDIACIÓN Y RECONOCIMIENTO ============================
+  P.mediacion = function () {
+    const f = page(), rows = AZ.records();
+    f.appendChild(ui.hero({ kicker: "Análisis · Mediación y reconocimiento", h: { pre: "Quiénes más intervinieron,", italic: "y cuánto se les reconoció", bold: "" },
+      lead: "Además de los responsables de cada traducción, el proyecto registra a otros agentes de mediación —intérpretes, consultores, revisores, correctores— y qué tan documentada está su participación." }));
+    const s = sec(), c = cont();
+    const mis = byPer(rows, "Misional");
+    const med = AZ.distinctPeople(rows, "otros_agentes");
+    const conAg = rows.filter(r => r.otros_agentes.length);
+    c.appendChild(ui.statGrid([
+      { val: AZ.num(conAg.length), lbl: "registros con otros agentes<br>de mediación" },
+      { val: AZ.num(Array.from(med.values()).filter(p => p.pueblo === "Sí").length), lbl: "mediadoras y mediadores<br>mapuche con nombre", acc: true },
+      { val: share(mis, has("estatus", "Presumible")) + "%", lbl: "de los registros misionales con<br>mediación mapuche solo presumible" },
+      { val: AZ.num(rows.filter(r => r.otros_agentes.some(p => p.tipo === "anonimo")).length), lbl: "registros con mediadores<br>mapuche sin identificar" }
+    ]));
+    c.appendChild(AZ.filters.renderBar());
+
+    c.appendChild(V.catAnalysis({
+      id: "med_estatus", dimId: "estatus",
+      title: { pre: "El estatus de atribución", italic: "en cada periodo", bold: "" },
+      sub: "Entre los registros que consignan otros agentes de mediación, cómo se sabe que participaron. En el periodo misional casi todos suman una colaboración mapuche solo presumible junto a peritos declarados; después crecen las participaciones declaradas, documentadas e inferidas.",
+      breakdown: ["otros_pueblo", "ambito", "direccion"]
+    }));
+    const defs = (AZ.store.glos.estatus || []).map(r => [r[0], r[1]]);
+    c.appendChild(el("h3", { text: "Qué significa cada estatus" }));
+    c.appendChild(ui.refTable(["Estatus", "Descripción"], defs, ["term"]));
+
+    c.appendChild(ui.divider());
+    c.appendChild(V.catAnalysis({
+      id: "med_pueblo", dimId: "otros_pueblo",
+      title: "Quiénes son los otros agentes de mediación",
+      sub: "Composición de cada periodo, entre los registros que consignan otros agentes. «Mapuche» incluye tanto a personas con nombre como a hablantes sin identificar."
+    }));
+
+    c.appendChild(el("h2", { text: "Mediadoras y mediadores mapuche con nombre propio" }));
+    c.appendChild(el("p", { class: "muted narrow", text: "Personas mapuche que las bases de datos registran como agentes de mediación traductora. Cada nombre lleva a sus registros en el buscador." }));
+    c.appendChild(nameWall(rows));
+
+    c.appendChild(ui.divider());
+    const ins = byPer(rows, "Institucional");
+    const noesp = ins.filter(has("trad_pueblo", "No especificado")).length;
+    c.appendChild(ui.callout(`<p><strong>El anonimato no es solo cosa del pasado.</strong> En ${noesp} registros del periodo institucional (${AZ.pct(noesp, ins.length)}) la publicación no especifica quién es responsable de la traducción. Pueden consultarse en el <a href="#/explorar" id="lnk-noesp">buscador</a>.</p>`, true));
+    s.appendChild(c); f.appendChild(s);
+    f.querySelector("#lnk-noesp").addEventListener("click", ev => { ev.preventDefault(); AZ.filters.gotoExplorer({ trad_pueblo: "No especificado", periodo: "Institucional" }); });
+    return f;
+  };
+
+  function nameWall(rows) {
     const w = el("div", { class: "namewall" });
     const set = new Map();
-    AZ.store.records.forEach(r => r.otros_agentes.concat(r.colaboradores, r.traductores).forEach(p => {
-      if (p.pueblo === "Sí" && p.tipo === "persona" && p.canon.length > 3 &&
-        !/sin identificar|no identificad|revisor|alumn|colegial|director|obispo/i.test(p.canon)) {
-        set.set(p.canon, (set.get(p.canon) || 0) + 1);
-      }
-    }));
+    rows.forEach(r => r.otros_agentes.forEach(p => { if (p.tipo === "persona" && p.pueblo === "Sí") set.set(p.canon, (set.get(p.canon) || 0) + 1); }));
     if (!set.size) { w.appendChild(el("p", { class: "muted", text: "—" })); return w; }
-    Array.from(set.keys()).sort().forEach(n => {
+    Array.from(set.keys()).sort((a, b) => a.localeCompare(b, "es")).forEach(n => {
       const nm = el("button", { class: "nm", text: n });
-      nm.addEventListener("click", () => AZ.filters.gotoExplorer({ persona: n }));
+      nm.addEventListener("click", () => AZ.filters.gotoExplorer({ q: n }));
       w.appendChild(nm);
     });
     return w;
   }
 
-  // ============================ EXPLORAR ============================
+  // ============================ BUSCADOR ============================
   P.explorar = function () {
-    const f = page();
-    f.appendChild(ui.hero({
-      kicker: "Explorar los datos",
-      h: { pre: "La base de datos,", italic: "abierta", bold: "para ti." },
-      lead: "Filtra, busca y ordena los 106 registros. Haz clic en una fila para ver todos sus campos."
-    }));
-    const s = sec(); const c = cont();
+    const f = page(), st = AZ.stats();
+    f.appendChild(ui.hero({ kicker: "Buscador", h: { pre: "Busca en", italic: "las bases de datos", bold: "" },
+      lead: `Filtra y ordena los ${AZ.num(st.n_registros)} registros. Haz clic en una fila para ver todos sus metadatos.` }));
+    const s = sec(), c = cont();
+    c.appendChild(AZ.filters.scopeSwitch());
     c.appendChild(ui.explorer());
-    c.appendChild(ui.divider());
-    const dl = el("div", { class: "card" });
-    dl.appendChild(el("h3", { text: "Descargas" }));
-    const row = el("div", { class: "btn-row" });
-    row.appendChild(el("a", { class: "btn", href: "data/original/Etno_BDD%20Az%20rulpazugun.xlsx", download: "", text: "BDD original — Etno (.xlsx)" }));
-    row.appendChild(el("a", { class: "btn", href: "data/original/Mision_BDD%20Az%20rulpazugun.xlsx", download: "", text: "BDD original — Misión (.xlsx)" }));
-    row.appendChild(el("a", { class: "btn btn--ghost", href: "data/az_rulpazugun.combined.csv", download: "", text: "Datos procesados (.csv)" }));
-    dl.appendChild(row);
-    dl.appendChild(el("p", { class: "muted", style: "margin-top:10px", text: "Los archivos .xlsx son la base original sin modificar. El CSV refleja la limpieza automática (unificación de nombres, valores múltiples, marcas «x» = sin dato)." }));
-    c.appendChild(dl);
+    c.appendChild(el("p", { class: "muted", style: "margin-top:16px;font-size:.9rem",
+      html: 'Cada fila es un <strong>registro</strong>: un texto o conjunto de textos con características comunes dentro de una publicación. ¿Dudas sobre abreviaturas o categorías? Consulta <a href="#/metodologia">Cómo leer los datos</a>, donde también puedes <a href="#/metodologia?s=descargas">descargar las bases completas</a>.' }));
     s.appendChild(c); f.appendChild(s);
     return f;
   };
 
-  // ============================ EQUIPO (alias → El proyecto) ============================
-  // El equipo vive ahora como sección dentro de /proyecto; se mantiene el alias por si
-  // llega un enlace antiguo a #/equipo.
-  P.equipo = function () { return P.proyecto(); };
+  // ============================ CÓMO LEER LOS DATOS ============================
+  P.metodologia = function () {
+    const f = page(), m = AZ.store.meta, g = AZ.store.glos, all = AZ.store.all;
+    f.appendChild(ui.hero({ kicker: "Cómo leer los datos", h: { pre: "Periodos, abreviaturas", italic: "y criterios", bold: "" },
+      lead: "Todo lo necesario para interpretar las bases de datos: cómo se organizan, qué significa cada código y cada categoría, qué quedó fuera y dónde descargarlas." }));
+    const s = sec(), c = cont();
+    const secs = [["periodos", "Los tres periodos"], ["alcance", "Chile y fuera de Chile"], ["registros", "Qué es un registro"],
+      ["abreviaturas", "Abreviaturas"], ["formatos", "Formatos"], ["alfabetos", "Alfabetos"], ["estatus", "Estatus de atribución"],
+      ["generos", "Géneros discursivos"], ["obras", "Obras mencionadas"], ["faltantes", "Obras no consultadas"],
+      ["criterios", "Criterios de inclusión"], ["proceso", "Tratamiento de los datos"], ["descargas", "Descargas"]];
+    const nav = el("nav", { class: "subnav", "aria-label": "Secciones" });
+    secs.forEach(([id, t]) => { const a = el("a", { href: "#/metodologia?s=" + id, text: t });
+      a.addEventListener("click", ev => { ev.preventDefault(); const n = document.getElementById("m-" + id); if (n) n.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      nav.appendChild(a); });
+    c.appendChild(nav);
+    const H = (id, t) => { c.appendChild(ui.divider()); c.appendChild(el("h2", { id: "m-" + id, text: t, style: "scroll-margin-top:84px" })); };
 
-  // ---------- helpers de personas ----------
-  function peopleAnalysis(cfg) {
-    const dim = cfg.role === "autores" ? "autor_pueblo" : "trad_pueblo";
-    return V.analysis({
-      id: cfg.id, title: cfg.title, sub: cfg.sub, tall: true, hideEmpty: true,
-      modes: {
-        agregado: {
-          label: "Agregado",
-          render: rows => V.peopleRanking(AZ.rankPeople(rows, cfg.role, { excludeAnon: true, topN: 15 }), { unit: "registros" })
-        },
-        años: {
-          label: "Mapuche en el tiempo",
-          render: (rows, ctx) => V.stackedArea(AZ.timeSeriesByCat(rows, dim, { hideEmpty: ctx && ctx.hideEmpty }), dim, "Pueblo"),
-          note: "Composición por pueblo (mapuche / no mapuche) de " + (cfg.role === "autores" ? "autores" : "traductores") + " por década."
-        }
-      }
+    // --- periodos
+    H("periodos", "Organización de los datos en tres periodos");
+    c.appendChild(ps(T.periodosIntro));
+    const pg = el("div", { class: "grid grid-3" });
+    AZ.ORDER.periodo.forEach((per, i) => {
+      const info = T.periodos[per], sub = all.filter(r => r.periodo === per);
+      const card = el("div", { class: "card period-card" });
+      card.style.setProperty("--pc", AZ.COLORS.periodo[per]);
+      card.appendChild(el("h3", { text: `${i + 1}. Periodo ${per.toLowerCase()}` }));
+      card.appendChild(el("div", { class: "years", text: info.anios }));
+      card.appendChild(el("p", { class: "muted", style: "font-size:.92rem", text: info.texto }));
+      card.appendChild(el("div", { class: "n", text: `${new Set(sub.map(r => r.pub)).size} publicaciones · ${sub.length} registros (incluye fuera de Chile)` }));
+      pg.appendChild(card);
     });
-  }
+    c.appendChild(pg);
+    c.appendChild(el("p", { class: "muted", style: "margin-top:14px;font-size:.9rem", html: "<strong>Referencia bibliográfica.</strong> " + AZ.esc(T.refVillena) }));
 
-  function peopleCards(role) {
-    const arr = AZ.rankPeople(AZ.store.records, role, { excludeAnon: true, topN: 12 });
-    const wrap = el("div", { class: "people" });
-    arr.forEach(p => wrap.appendChild(ui.personCard({
-      canon: p.canon, tipo: p.tipo, pueblo: p.pueblo,
-      role: p.count + (role === "autores" ? " obras escritas" : " traducciones"),
-      onclick: () => AZ.filters.gotoExplorer({ persona: p.canon })
-    })));
-    return wrap;
-  }
+    // --- alcance
+    H("alcance", "Alcance territorial: Chile y fuera de Chile");
+    const fuera = all.filter(r => r.alcance !== "Chile");
+    const pre = all.filter(r => r.alcance === "Chile" && r.pais !== "Chile");
+    const hito = m.hito_fronteras || 1816;
+    const al = el("div", { class: "narrow" });
+    al.innerHTML = `
+      <p>El proyecto se centra en caracterizar el ecosistema de la traducción en mapuzugun <strong>en Chile</strong>. Sin embargo, también se han incorporado libros publicados en otros países —principalmente Argentina y España—, aunque <strong>no de manera sistemática</strong>: solo aquellos que se pueden adquirir desde Chile o consultar en bibliotecas chilenas.</p>
+      <p>Por eso, los gráficos y el buscador muestran <strong>por defecto solo la información de Chile</strong>. Los ${fuera.length} registros publicados fuera de Chile pueden sumarse, de manera opcional, con el interruptor <em>«Incluir publicaciones fuera de Chile»</em> que aparece en cada sección.</p>
+      <p>Como las bases incluyen textos anteriores a las fronteras político-administrativas actuales, se toma como hito el año <strong>${hito}</strong>: las publicaciones anteriores a esa fecha no se separan y se muestran junto a las de Chile, cualquiera sea su lugar de impresión (${pre.length} registros, impresos en ${Array.from(new Set(pre.map(r => r.pais))).join(", ")}).</p>`;
+    c.appendChild(al);
+    c.appendChild(V.analysis({ id: "met_paises", short: true, title: "Registros publicados fuera de Chile, por país",
+      sub: `Publicaciones posteriores a ${hito} cuyo lugar de edición no es Chile. El país se infiere del lugar de edición indicado en la referencia bibliográfica.`,
+      modes: { total: { label: "Total", render: () => {
+        const b = V.categoryBar(fuera, "pais", { topN: 14 });
+        b.option.tooltip.formatter = p => `<b>${AZ.esc(p.name)}</b><br>${p.value} registros`;
+        b.table.columns = ["País", "Registros", "% de los registros fuera de Chile"];
+        b.clickDim = null; return b; } } } }));
+
+    // --- registros
+    H("registros", "Qué es un registro");
+    c.appendChild(ps([
+      "Cada fila de las bases de datos es un <strong>registro</strong>: un texto, o un conjunto de textos, que comparten las mismas características (lenguas, formato, alfabeto, ámbito, género discursivo, autoría y traducción) dentro de una publicación. Una misma <strong>publicación</strong> aporta varios registros cuando reúne textos con características distintas; por ejemplo, una gramática misional que incluye un catecismo, un confesionario y unas coplas.",
+      `En total, las bases reúnen ${AZ.num(m.todo.n_registros)} registros de ${AZ.num(m.todo.n_publicaciones)} publicaciones (${AZ.num(m.chile.n_registros)} registros de ${AZ.num(m.chile.n_publicaciones)} publicaciones en el alcance «Chile»). Salvo que se indique otra cosa, los gráficos cuentan registros.`,
+      "Un registro puede tener más de un valor en una misma categoría (dos ámbitos, varios géneros discursivos, varias personas). En ese caso cuenta una vez en cada valor, por lo que las sumas de un gráfico pueden superar el número de registros."
+    ]));
+
+    // --- abreviaturas
+    H("abreviaturas", "Abreviaturas generales");
+    c.appendChild(ui.refTable(["Abreviatura", "Significado"], g.abreviaturas || [], ["code"]));
+
+    H("formatos", "Formato de presentación de las lenguas");
+    c.appendChild(ui.refTable(["Código", "Forma completa", "Descripción"], (g.formatos || []).concat(T.formatosExtra), ["code", "term"]));
+    c.appendChild(el("p", { class: "muted", style: "font-size:.88rem", text: "IND_JUNT y Pg_CONS aparecen solo en la base del periodo institucional." }));
+
+    H("alfabetos", "Alfabetos y sistemas de escritura del mapuzugun");
+    c.appendChild(ui.refTable(["Sistema", "Descripción"], T.alfabetos, ["term"]));
+
+    H("estatus", "Estatus de atribución de la participación traductora");
+    c.appendChild(el("p", { class: "narrow", text: "Se aplica a los «otros agentes de mediación traductora»: personas que, sin ser responsables de la traducción, contribuyeron a ella." }));
+    c.appendChild(ui.refTable(["Estatus", "Descripción"], g.estatus || [], ["term"]));
+
+    // --- géneros
+    H("generos", "Géneros discursivos según ámbito");
+    c.appendChild(el("p", { class: "narrow", text: "Glosario de los géneros discursivos registrados en los periodos misional y etnográfico. Escribe para filtrar." }));
+    const q = el("input", { type: "search", class: "gloss-search", placeholder: "Buscar un género o ámbito…", "aria-label": "Buscar en el glosario" });
+    c.appendChild(q);
+    const gbox = el("div"); c.appendChild(gbox);
+    const nrm = x => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const cnt = AZ.catCount(all, "genero_disc");
+    function paintG() {
+      const k = nrm(q.value.trim());
+      const rws = (g.generos || []).filter(r => !k || nrm(r.join(" ")).includes(k));
+      AZ.clear(gbox);
+      const wrap = el("div", { class: "table-scroll" }), t = el("table", { class: "ref-table" });
+      const hr = el("tr"); ["Género discursivo", "Ámbito", "Descripción", "Registros"].forEach(x => hr.appendChild(el("th", { text: x }))); t.appendChild(hr);
+      rws.forEach(r => { const tr = el("tr");
+        const td = el("td", { class: "term" });
+        const a = el("a", { href: "#/explorar", text: r[1], title: "Ver los registros de este género" });
+        a.addEventListener("click", ev => { ev.preventDefault(); AZ.setFuera(true, true); AZ.filters.gotoExplorer({ q: r[1] }); });
+        td.appendChild(a); tr.appendChild(td);
+        const ta = el("td"); ta.appendChild(el("span", { class: "tag" + (/mapuche/i.test(r[0]) ? " acc" : ""), text: r[0] })); tr.appendChild(ta);
+        tr.appendChild(el("td", { text: r[2] }));
+        tr.appendChild(el("td", { text: String(cnt.get(r[1]) || "—") }));
+        t.appendChild(tr); });
+      wrap.appendChild(t); gbox.appendChild(wrap);
+      if (!rws.length) gbox.appendChild(el("p", { class: "muted", text: "Sin coincidencias." }));
+    }
+    q.addEventListener("input", paintG); paintG();
+
+    // --- obras mencionadas
+    H("obras", "Obras mencionadas");
+    c.appendChild(el("p", { class: "narrow", text: "Referencias completas de las obras que se mencionan de forma abreviada en las notas de las bases de datos." }));
+    (g.obras || []).forEach(([men, refs]) => {
+      const d = el("details", { class: "acc-item" });
+      d.appendChild(el("summary", { text: men }));
+      const b = el("div", { class: "acc-body" });
+      refs.forEach(r => b.appendChild(el("p", { text: r })));
+      d.appendChild(b); c.appendChild(d);
+    });
+
+    // --- faltantes
+    H("faltantes", "Obras documentadas en fuentes, pero que no se pudieron consultar");
+    c.appendChild(el("p", { class: "narrow", text: "Estas obras aparecen citadas en la bibliografía, pero el equipo no pudo acceder a un ejemplar; por eso no forman parte de las bases de datos." }));
+    AZ.ORDER.periodo.forEach(per => {
+      const items = (m.textos_faltantes || []).filter(x => x.periodo === per);
+      if (!items.length) return;
+      c.appendChild(el("h3", { text: "Periodo " + per.toLowerCase(), style: "margin-top:18px" }));
+      const ul = el("ul", { class: "reflist" });
+      items.forEach(x => ul.appendChild(el("li", { text: x.obra })));
+      c.appendChild(ul);
+    });
+
+    // --- criterios
+    H("criterios", "Criterios de inclusión");
+    const ol = el("ol", { class: "obs narrow" });
+    (m.observaciones || []).forEach(o => ol.appendChild(el("li", { text: o })));
+    c.appendChild(ol);
+
+    // --- proceso
+    H("proceso", "Tratamiento de los datos");
+    const pr = el("div", { class: "narrow" });
+    pr.innerHTML = `
+      <p>Las planillas originales no se modifican. Para construir los gráficos y el buscador se aplica sobre ellas un proceso automático y reproducible:</p>
+      <ul>
+        <li><strong>Valores vacíos.</strong> Las marcas «x» y las celdas vacías se tratan como ausencia de dato.</li>
+        <li><strong>Celdas con varios valores.</strong> Cada línea de una celda es un valor distinto (varias personas, varios géneros). En las columnas de otros agentes de mediación, una línea horizontal separa grupos: lo que está sobre la línea en una columna corresponde a lo que está sobre la línea en las columnas vecinas.</li>
+        <li><strong>Nombres.</strong> Se unifican variantes de un mismo nombre (tildes, erratas, formas abreviadas).</li>
+        <li><strong>Pueblo y género.</strong> Cuando una celda reúne a varias personas, la información se asigna a cada una solo si la correspondencia es inequívoca. Por eso el pueblo o el género de algunas personas figura como «sin dato», aunque el registro sí indique que entre ellas hay, por ejemplo, autoras mapuche.</li>
+        <li><strong>País de publicación.</strong> Se infiere del lugar de edición que consta en la referencia bibliográfica.</li>
+        <li><strong>Año.</strong> En los rangos («1895-1897») se usa el primer año; si la planilla indica el año original entre corchetes («[1673] 1863»), se usa ese.</li>
+      </ul>`;
+    c.appendChild(pr);
+
+    // --- descargas
+    H("descargas", "Descargas");
+    const dl = el("div", { class: "card" });
+    dl.appendChild(el("p", { class: "muted", text: "Las tres bases de datos originales, tal como las elaboró el equipo, y una versión unificada con el tratamiento descrito arriba." }));
+    const row = el("div", { class: "btn-row", style: "margin-top:6px" });
+    (m.descargas || []).forEach(d => row.appendChild(el("a", { class: "btn", href: "data/original/" + encodeURIComponent(d.archivo), download: "",
+      text: "Periodo " + d.periodo.toLowerCase() + (/preliminar/.test(d.archivo) ? " (versión preliminar)" : "") })));
+    row.appendChild(el("a", { class: "btn btn--ghost", href: "data/az_rulpazugun.csv", download: "", text: "Base unificada (.csv)" }));
+    dl.appendChild(row);
+    c.appendChild(dl);
+
+    s.appendChild(c); f.appendChild(s);
+    f._after = function () {
+      const mm = (location.hash.split("?s=")[1] || "");
+      const n = mm && document.getElementById("m-" + mm);
+      if (n) setTimeout(() => n.scrollIntoView({ block: "start" }), 60);
+    };
+    return f;
+  };
 
 })(window.AZ);

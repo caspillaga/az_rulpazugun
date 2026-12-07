@@ -1,4 +1,4 @@
-/* theme.js — tema ECharts "az" (azules nocturnos) */
+/* theme.js — tema ECharts "az" (fondo blanco, azules, acentos flúor) */
 (function (AZ) {
   "use strict";
   if (typeof echarts === "undefined") { console.error("ECharts no cargó"); return; }
@@ -6,27 +6,25 @@
   echarts.registerTheme("az", {
     color: AZ.palette,
     backgroundColor: "transparent",
-    textStyle: { fontFamily: "Inter, system-ui, sans-serif", color: C.blanco },
-    title: { textStyle: { color: C.blanco, fontFamily: "Fraunces, serif" },
-             subtextStyle: { color: C.plata } },
-    legend: { textStyle: { color: C.plata }, inactiveColor: "#44577a", icon: "roundRect" },
-    grid: { borderColor: C.linea },
+    textStyle: { fontFamily: "IBM Plex Sans, system-ui, sans-serif", color: C.texto },
+    legend: { textStyle: { color: C.texto2 }, inactiveColor: "#C5CEDD", icon: "rect",
+      itemWidth: 12, itemHeight: 12, itemGap: 16 },
     categoryAxis: {
       axisLine: { lineStyle: { color: C.linea } },
-      axisTick: { lineStyle: { color: C.linea } },
-      axisLabel: { color: C.plata },
-      splitLine: { show: false, lineStyle: { color: "#1c2f4f" } }
+      axisTick: { show: false },
+      axisLabel: { color: C.texto2 },
+      splitLine: { show: false }
     },
     valueAxis: {
       axisLine: { show: false },
-      axisLabel: { color: C.plata },
-      splitLine: { lineStyle: { color: "#1c2f4f" } }
+      axisLabel: { color: C.texto2 },
+      splitLine: { lineStyle: { color: C.linea2 } }
     },
     tooltip: {
-      backgroundColor: "rgba(10,22,44,.96)",
-      borderColor: C.estelar,
-      textStyle: { color: C.blanco },
-      axisPointer: { lineStyle: { color: C.estelar }, crossStyle: { color: C.estelar } }
+      backgroundColor: "#fff", borderColor: C.linea, borderWidth: 1,
+      textStyle: { color: C.texto, fontSize: 13 },
+      extraCssText: "box-shadow:4px 4px 0 rgba(11,31,75,.9);border-radius:0;border:1.5px solid #0B1F4B;",
+      axisPointer: { lineStyle: { color: C.celeste }, shadowStyle: { color: "rgba(29,78,216,.06)" } }
     }
   });
 })(window.AZ);

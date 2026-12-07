@@ -29,37 +29,41 @@ window.AZ = window.AZ || {};
   AZ.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
     c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // ---- paletas (propuesta §6.1) ----
+  // ---- paleta (blancos y azules + acentos flúor) ----
+  // Categórica validada (dataviz): orden fijo, se asigna en secuencia y nunca se cicla;
+  // lo que excede los 6 tonos se agrupa en «Otros» (gris).
   AZ.C = {
-    wenu:"#0A1B3D", indigo:"#122A54", azul:"#2A5B9C", estelar:"#4A90D9",
-    celeste:"#8EC0EC", plata:"#9FB2C9", kelu:"#B23A48", chod:"#E0A24A",
-    glaciar:"#3E8E7E", crepusculo:"#6C6FB0", linea:"#2A3F63", blanco:"#F2F7FD"
+    tinta:"#0B1F4B", azul:"#1D4ED8", fucsia:"#E6007E", celeste:"#3E8EF0", verde:"#0FA968",
+    violeta:"#7A2FBF", cian:"#06A0C4", gris:"#A9B6CC", texto:"#0F1E3D", texto2:"#4A5B7C",
+    linea:"#D6E0F2", linea2:"#E8EEF9", fluor:"#3DFF9E", blanco:"#FFFFFF"
   };
-  // categórica (garantiza contraste)
-  AZ.palette = ["#4A90D9","#8EC0EC","#E0A24A","#3E8E7E","#6C6FB0","#B23A48",
-                "#2A5B9C","#c9a0dc","#7fd1c4","#f0c987","#5a6b85","#d98c8c"];
-  // semánticas
-  AZ.colorEstatus = {
-    "Declarada":"#4A90D9","Documentada":"#3E8E7E","Inferida":"#E0A24A",
-    "Presumible":"#B23A48","Sin dato":"#5A6B85"
+  AZ.palette = ["#1D4ED8","#E6007E","#3E8EF0","#0FA968","#7A2FBF","#06A0C4"];
+  const C = AZ.C, G = C.gris;
+  // El color sigue a la entidad (no a su posición en el gráfico)
+  AZ.COLORS = {
+    periodo: { "Misional":C.cian, "Etnográfico":C.azul, "Institucional":C.fucsia },
+    direccion: { "Hacia el mapuzugun":C.fucsia, "Desde el mapuzugun":C.azul,
+      "Ambas direcciones":C.verde, "Indeterminada":G, "Sin dato":G },
+    pueblo: { "Mapuche":C.fucsia, "No mapuche":C.azul, "Institución o colectivo":C.cian,
+      "No especificado":C.violeta, "Sin dato":G },
+    genero: { "Femenino":C.fucsia, "Masculino":C.azul, "No binario":C.verde,
+      "Institución o colectivo":C.cian, "No especificado":C.violeta, "Sin dato":G },
+    estatus: { "Declarada":C.azul, "Documentada en fuente externa":C.cian, "Inferida":C.violeta,
+      "Presumible":C.fucsia, "Sin otros agentes registrados":G },
+    alfabeto: { "Alfabeto Mapuche Unificado":C.azul, "Azümchefe":C.fucsia, "Ragileo":C.verde,
+      "ILV":C.violeta, "Propio":C.celeste, "Fonológico / fonético":C.cian, "Otro":G, "Sin dato":G },
+    primera_lengua: { "Mapuzugun primero":C.fucsia, "Español primero":C.azul,
+      "Otra lengua primero":C.cian, "Alterna":C.verde, "Sin dato":G },
+    autotrad: { "Autotraducción":C.fucsia, "Traduce otra persona":C.azul,
+      "Sin traductor/a identificado":G },
+    alcance: { "Chile":C.azul, "Fuera de Chile":C.fucsia }
   };
-  AZ.colorPueblo = { "Mapuche":"#E0A24A","No mapuche":"#4A90D9","Otro pueblo":"#6C6FB0","Sin dato":"#5A6B85" };
-  AZ.colorFuente = { "Misión":"#6C6FB0","Etno":"#4A90D9" };
-  AZ.colorDir = {
-    "Hacia el mapuzungun":"#E0A24A","Desde el mapuzungun":"#4A90D9",
-    "Mixto":"#3E8E7E","Sin dato":"#5A6B85"
-  };
-  AZ.colorGenero = { "Masculino":"#4A90D9","Femenino":"#B23A48","Otro":"#6C6FB0","Sin dato":"#5A6B85" };
-
-  AZ.colorFor = function (key, value) {
-    if (key === "estatus_atribucion") return AZ.colorEstatus[value] || AZ.C.azul;
-    if (key === "direccion") return AZ.colorDir[value] || AZ.C.azul;
-    if (key === "fuente") return AZ.colorFuente[value] || AZ.C.azul;
-    if (key === "genero" || key === "autor_genero" || key === "trad_genero")
-      return AZ.colorGenero[value] || AZ.C.azul;
-    if (key === "pueblo" || key === "autor_pueblo" || key === "trad_pueblo")
-      return AZ.colorPueblo[value] || AZ.C.azul;
-    return null;
+  const FAMILY = { autor_pueblo:"pueblo", trad_pueblo:"pueblo", autxt_pueblo:"pueblo", otros_pueblo:"pueblo",
+    autor_genero:"genero", trad_genero:"genero" };
+  AZ.colorFor = function (dim, value) {
+    if (value === "Otros" || value === "Sin dato") return G;
+    const m = AZ.COLORS[FAMILY[dim] || dim];
+    return (m && m[value]) || null;
   };
 
   // ---- counting helpers ----
