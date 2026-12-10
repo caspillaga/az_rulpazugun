@@ -14,6 +14,20 @@
   const firstYear = (rows, fn) => rows.filter(fn).reduce((m, r) => (r.anio && r.anio < m ? r.anio : m), 9999);
   const withData = dim => r => !AZ.DIM[dim].get(r).every(AZ.isEmptyCat);
 
+  // Páginas de mucho texto: cada bloque (lo que hay entre dos divisores) pasa a ser una
+  // franja de ancho completo con un tono de azul distinto, para dar ritmo a la lectura.
+  function bands(c) {
+    const out = document.createDocumentFragment();
+    let cur = null, i = 0;
+    const open = () => { const s = el("section", { class: "section band band-" + (i++ % 5) }); cur = cont(); s.appendChild(cur); out.appendChild(s); };
+    Array.from(c.childNodes).forEach(n => {
+      if (n.classList && n.classList.contains("divider")) { cur = null; return; }
+      if (!cur) open();
+      cur.appendChild(n);
+    });
+    return out;
+  }
+
   // ============================ INICIO ============================
   P.inicio = function () {
     const f = page(), rows = AZ.records(), st = AZ.stats();
@@ -158,8 +172,19 @@
 
     c.appendChild(ui.divider());
     c.appendChild(el("h2", { text: "Agradecimientos", id: "agradecimientos" }));
-    c.appendChild(el("p", { html: '<span class="pending">Texto de agradecimientos pendiente</span>' }));
-    s.appendChild(c); f.appendChild(s);
+    const ack = el("div", { class: "ack" });
+    T.agradecimientos.forEach(a => {
+      const row = el("div", { class: "ack-row" });
+      const lg = el("div", { class: "ack-logo" });
+      lg.appendChild(el("img", { src: a.logo, alt: a.alt, loading: "lazy" }));
+      row.appendChild(lg);
+      const tx = el("div", { class: "ack-txt" });
+      a.lineas.forEach((l, i) => tx.appendChild(el("div", { class: i === a.lineas.length - 1 && a.lineas.length > 1 ? "ack-org" : "ack-line", text: l })));
+      row.appendChild(tx);
+      ack.appendChild(row);
+    });
+    c.appendChild(ack);
+    f.appendChild(bands(c));
     return f;
   };
 
@@ -633,7 +658,7 @@
     go.appendChild(el("a", { class: "btn btn--ghost", href: "#/explorar", text: "Ir al buscador" }));
     c.appendChild(go);
 
-    s.appendChild(c); f.appendChild(s);
+    f.appendChild(bands(c));
     f._after = function () {
       const mm = (location.hash.split("?s=")[1] || "");
       const n = mm && document.getElementById("m-" + mm);
@@ -676,7 +701,7 @@
 
     c.appendChild(ui.divider());
     c.appendChild(ui.callout('<p><strong>Antes de usar los datos</strong>, revisa <a href="#/metodologia">Cómo leer los datos</a>: allí se explican los periodos, las abreviaturas, el alcance territorial (Chile y fuera de Chile) y los criterios de inclusión.</p>'));
-    s.appendChild(c); f.appendChild(s);
+    f.appendChild(bands(c));
     return f;
   };
 

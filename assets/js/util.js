@@ -49,7 +49,7 @@ window.AZ = window.AZ || {};
   //  · gris         = sin dato, indeterminado y «Otros».
   //  Una misma categoría conserva su color en todos los gráficos y vistas.
   AZ.COLORS = {
-    periodo: { "Misional":C.crepusculo, "Etnográfico":C.estelar, "Institucional":C.celeste },
+    periodo: { "Misional":"#F2B632", "Etnográfico":"#8B6FF0", "Institucional":C.celeste },   // dorado, morado, celeste
     direccion: { "Hacia el mapuzugun":C.chod, "Desde el mapuzugun":C.estelar,
       "Ambas direcciones":C.celeste, "Indeterminada":G, "Sin dato":G },
     pueblo: { "Mapuche":C.chod, "No mapuche":C.estelar, "Institución o colectivo":C.celeste,

@@ -43,6 +43,18 @@
     { nombre: "Carlos Aspillaga Valdés", rol: "Soporte tecnológico", foto: "assets/img/equipo/carlos-aspillaga.jpg", bio: "" }
   ];
 
+  // Agradecimientos (logo + texto), en el orden del documento
+  T.agradecimientos = [
+    { logo: "assets/img/logos/mincap.png", alt: "Ministerio de las Culturas, las Artes y el Patrimonio — Gobierno de Chile",
+      lineas: ["Fondo Nacional de Fomento del Libro y la Lectura", "Ministerio de las Culturas, las Artes y el Patrimonio · Gobierno de Chile"] },
+    { logo: "assets/img/logos/anid.png", alt: "Agencia Nacional de Investigación y Desarrollo (ANID)",
+      lineas: ["Subvención a la Instalación en la Academia 85250051, convocatoria 2025", "FONDECYT de Iniciación en Investigación 11250692, convocatoria 2025", "Agencia Nacional de Investigación y Desarrollo"] },
+    { logo: "assets/img/logos/upla.png", alt: "Universidad de Playa Ancha",
+      lineas: ["Facultad de Humanidades", "Universidad de Playa Ancha de Ciencias de la Educación"] },
+    { logo: "assets/img/logos/ufro.jpg", alt: "Universidad de La Frontera",
+      lineas: ["Centro de Documentación Indígena", "Universidad de La Frontera"] }
+  ];
+
   // Periodos (Villena, 2017)
   T.periodosIntro = [
     "La organización del corpus en tres bases de datos independientes responde a la periodización de la producción escrita en mapuzugun propuesta por Villena (2017), que distingue los periodos misional (1606-1894), etnográfico (1895-1980) e institucional (1981-actualidad). Esta delimitación se fundamenta en las transformaciones sociopolíticas y sociolingüísticas de la sociedad mapuche y, especialmente, en los cambios experimentados por las funciones, los géneros discursivos y los agentes involucrados en la producción escrita en esta lengua. Estos tres periodos, sin embargo, no constituyen etapas excluyentes en términos de prácticas discursivas, sino que se definen por las tendencias predominantes de la producción escrita.",

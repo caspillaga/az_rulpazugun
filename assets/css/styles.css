@@ -487,3 +487,45 @@ table.explorer tr.detail-row>td{white-space:normal}
 /* divisor: línea discontinua, como en el «Mapa de la traducción» del Instituto Cervantes */
 .divider{height:0;background:none;border-top:1.5px dashed rgba(142,192,236,.45);margin:40px 0 32px}
 .divider::before{display:none}
+
+
+/* héroe: la trama de puntos cubre todo el ancho, con un degradado más suave */
+.hero::before{opacity:.55;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.55) 45%,#000 100%);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.55) 45%,#000 100%)}
+
+/* franjas en distintos tonos de azul (páginas de mucho texto) */
+.band{padding:48px 0;border-top:1px solid rgba(142,192,236,.10)}
+.band-0{background:transparent}
+.band-1{background:linear-gradient(180deg,#12305F,#0F2850)}
+.band-2{background:#0B2147}
+.band-3{background:linear-gradient(180deg,#1B4079,#163566)}
+.band-4{background:#0E2A5A}
+.band:first-of-type{border-top:none}
+.band-1 .card,.band-3 .card,.band-1 .member,.band-3 .member{background:rgba(8,21,47,.42)}
+.band-3 .ref-table th,.band-1 .ref-table th{background:rgba(8,21,47,.45)}
+.band-3 details.acc-item,.band-1 details.acc-item{background:rgba(8,21,47,.4)}
+.band h2{margin-bottom:.5em}
+.band + .site-footer,main > .band:last-child{margin-bottom:0}
+.site-footer{margin-top:0}
+.hero::before{opacity:.75;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.7) 50%,#000 100%);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.7) 50%,#000 100%)}
+
+
+/* agradecimientos: logo + texto */
+.ack{display:grid;gap:14px;margin-top:18px;max-width:900px}
+.ack-row{display:flex;align-items:center;gap:22px;background:rgba(8,21,47,.42);border:1px solid var(--linea);border-radius:var(--radius);padding:14px 20px 14px 14px}
+.ack-logo{flex:0 0 190px;height:96px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:10px}
+.ack-logo img{max-width:100%;max-height:100%;display:block}
+.ack-txt{font-size:.98rem;line-height:1.5;color:#dbe7f5}
+.ack-org{color:#fff;font-weight:600}
+@media(max-width:600px){.ack-row{flex-direction:column;align-items:flex-start}.ack-logo{flex-basis:auto;width:170px;height:84px}}
+/* pie permanente: logo + texto */
+.foot-funding-in{justify-content:flex-start}
+.foot-funding p{flex:0 1 auto}
+
+/* tablas de 3 o más columnas: el texto de la segunda columna va en amarillo dorado */
+:root{--dorado:#F2B632}
+table tr:has(> td:nth-child(3)) > td:nth-child(2),
+table tr:has(> td:nth-child(3)) > td:nth-child(2) a,
+table tr:has(> td:nth-child(3)) > td:nth-child(2) .tag{color:var(--dorado)}
+table tr:has(> td:nth-child(3)) > td:nth-child(2) .tag{background:rgba(242,182,50,.14)}
