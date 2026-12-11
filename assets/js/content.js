@@ -39,8 +39,9 @@
     { nombre: "Javier Aguirre Ortiz", rol: "Recopilador y analista de metadatos", foto: "assets/img/equipo/javier-aguirre.jpg",
       bio: "Javier Aguirre Ortiz (Bilbao, País Vasco, 1973). Licenciado en Filología Hispánica por la Universidad de Deusto (1997) y en Filología Inglesa por la UNED (2006). Ha ejercido como profesor de idiomas en España, Francia y Chile, donde reside desde 2009. Es doctor en Estudios Interculturales (Universidad Católica de Temuco, 2022) con una tesis sobre el rol del mapuzugun en poesía mapuche, tema que sigue investigando." },
     { nombre: "Elisa Loncon Antileo", rol: "Traductora al mapuzugun", foto: "assets/img/equipo/elisa-loncon.jpg",
-      credito: "Gentileza de Paz Errázuriz", bio: "" },
-    { nombre: "Carlos Aspillaga Valdés", rol: "Soporte tecnológico", foto: "assets/img/equipo/carlos-aspillaga.jpg", bio: "" }
+      credito: "Gentileza de Paz Errázuriz", bio: "Académica y consejera universitaria de la Universidad de Santiago de Chile. Doctora en Humanidades y Literatura, magíster en Lingüística. Asesora internacional de Western Sydney University y del centro de investigación Māori Ngā Pae o te Māramatanga. Expresidenta de la Convención Constitucional chilena. Investiga educación, interculturalidad, lenguas y ontologías indígenas. Autora de Azmapu: A Mapuche Philosophy of Care (UBC Press, 2026)." },
+    { nombre: "Carlos Aspillaga Valdés", rol: "Soporte tecnológico", foto: "assets/img/equipo/carlos-aspillaga.jpg",
+      bio: "Investigador del Centro Nacional de Inteligencia Artificial (CENIA) y PhD(c) en temas de inteligencia artificial, especializado en procesamiento de lenguaje natural y grandes modelos de lenguaje. Es profesor en la Pontificia Universidad Católica de Chile y en CENIA, donde dirige diplomados cursados por miles de estudiantes. Dirige VOCES, iniciativa sin fines de lucro que cocrea herramientas tecnológicas con comunidades indígenas, en sus propias lenguas." }
   ];
 
   // Agradecimientos (logo + texto), en el orden del documento
